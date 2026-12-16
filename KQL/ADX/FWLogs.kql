@@ -1,0 +1,95 @@
+// Defender Boys
+// Sample FW parse
+let badIPs = KnownBadIPs
+| distinct IPAddress;
+FWEvents
+| extend p = split(data,",") 
+| extend TimeGenerated = todatetime(p[0])
+//| where data has "n.schroeder"
+| extend User = extract(@"\[([^\]]+)",1,data),
+        SrcIP = extract(@"Real IP address is (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})",1,tostring(p[9])),
+        VPNIP = extract(@"Virtual IP address is (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})",1,tostring(p[9])),
+        ActionType = extract(@"(logged off|logged in|accepted)",1,tostring(p[9]))
+| extend User  = iff(isempty(User),extract(@"user ([^\s]+)",1,data),User)
+| extend SrcIP  = iff(isempty(SrcIP),extract(@"from ([^\s]+)",1,data),SrcIP)
+| where SrcIP in(badIPs)
+| project-away p
+ | where TimeGenerated > datetime("2026-03-01")
+ | summarize arg_min(TimeGenerated,*) by User
+
+ FWTrafficParsed
+| where TimeGenerated > ago(30d)
+| where ipv4_is_private(SrcIP) == true
+| where ipv4_is_private(DstIP) == false
+| summarize
+    TotalBytesSent = sum(BytesSent),
+    TotalBytesReceived = sum(BytesReceived),
+    Connections = count(),
+    Ports = make_set(DstPort, 20),
+    Countries = make_set(DstCountry, 20),
+    Hostnames = make_set(Hostname, 20)
+    by Day = startofday(TimeGenerated), SrcIP, DstIP
+| extend
+    TotalGBSent = round(TotalBytesSent / 1024.0 / 1024.0 / 1024.0, 3),
+    SentReceivedRatio = round(iff(TotalBytesReceived > 0, todouble(TotalBytesSent) / TotalBytesReceived, real(null)), 2)
+| where TotalGBSent > 0.1 or SentReceivedRatio > 10
+| order by Day desc, TotalGBSent desc
+
+
+// SamplePortscan
+FWTrafficParsed
+| where TimeGenerated between (
+                                startofday(datetime("2026-04-01")) .. endofday(datetime("2026-04-24"))
+                            )                            
+| where ipv4_is_private( DstIP )
+//| where SrcIP == "192.168.113.3"  
+| distinct SrcIP, DstIP, DstPort, bin(TimeGenerated,1m)
+| summarize Destinations=make_set(DstIP),Ports=make_set(DstPort) by SrcIP, bin(TimeGenerated,5m)
+| extend CountDevices=array_length(Destinations), CountPorts=array_length(Ports)
+| where array_length( Ports) >100 or array_length( Destinations)> 50
+| join kind=leftouter IPMap on $left.SrcIP==$right.IPAddress
+
+
+
+// Sample Successful logon after multiple failures
+let Failures = WinEvents
+| extend EventID = toint(EventId), Raw = tostring(Payload)
+| where EventID in (4625, 4771)
+| extend IpAddress = extract(@"IpAddress[^#]+#text"":""?([^"",}]+)", 1, Raw)
+| summarize FirstFail=min(TimeCreated), LastFail=max(TimeCreated), Failed=count() by UserName, IpAddress
+| where Failed >= 5;
+let Success = WinEvents
+| extend EventID = toint(EventId), Raw = tostring(Payload)
+| where EventID == 4624
+| extend IpAddress = extract(@"IpAddress[^#]+#text"":""?([^"",}]+)", 1, Raw)
+| project SuccessTime=TimeCreated, UserName, IpAddress, Raw;
+Failures
+| join kind=inner Success on UserName, IpAddress
+| where SuccessTime between (LastFail .. LastFail + 30m)
+| order by SuccessTime asc
+
+// Sample Successful logon after failures
+let Failures = WinEvents
+| extend EventID = toint(EventId), Raw = tostring(Payload)
+| where EventID in (4624,4625, 4771)
+| extend IpAddress = extract(@"IpAddress[^#]+#text"":""?([^"",}]+)", 1, Raw)
+| summarize FirstFail=min(TimeCreated), LastFail=max(TimeCreated), Failed=count() by UserName, IpAddress
+| where Failed >= 5;
+let Success = WinEvents
+| extend EventID = toint(EventId), Raw = tostring(Payload)
+| where EventID == 4624
+| extend IpAddress = extract(@"IpAddress[^#]+#text"":""?([^"",}]+)", 1, Raw)
+| project SuccessTime=TimeCreated, UserName, IpAddress, Raw;
+Failures
+| join kind=inner Success on UserName, IpAddress
+| where SuccessTime between (LastFail .. LastFail + 30m)
+| order by SuccessTime asc
+| extend Data = todynamic(Raw).EventData.Data
+| mv-apply d = Data on (
+    summarize Parsed = make_bag(pack(tostring(d["@Name"]), tostring(d["#text"])))
+)
+| extend TargetUserName = tostring(Parsed.TargetUserName)
+| extend IpAddress = tostring(Parsed.IpAddress)
+| extend TargetDomainName = tostring(Parsed.TargetDomainName)
+| extend WorkstationName = tostring(Parsed.WorkstationName)
+| project-away Data

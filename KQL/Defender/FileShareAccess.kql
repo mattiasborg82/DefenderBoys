@@ -1,0 +1,8 @@
+// Defender Boys
+// File Share Access Monitoring
+DeviceEvents
+| where ActionType =~ "NetworkShareObjectAccessChecked" //EventID 5145, Audit Detailed File Share
+
+DeviceFileEvents
+| where RequestProtocol == "Smb"
+| project Timestamp, DeviceName, ActionType, ShareName, FolderPath, FileName, RequestAccountName, RequestSourceIP, RequestSourcePort

@@ -1,0 +1,356 @@
+// Defender Boys 2026
+// @MattiasBorg82
+// Summarizes successful and failed IdentityLogonEvents by account, device, and role.
+// Set StartDate in UTC. Users accepts exact account names, domain\username, UPNs, or SIDs.
+// Set IncludeAuthDestination to false to focus on logon sources and targets.
+// DeviceInfo provides the latest onboarding and sensor status. IP-only matches are
+// provisional and use DeviceNetworkInfo snapshots from up to IpLookback before the logon.
+// Review ambiguous and unmatched devices as unverified coverage.
+let StartDate = datetime(2026-11-20 00:00:00);
+let Users = dynamic(["USER", "USER"]);
+let IncludeAuthDestination = true;
+let IpLookback = 2h;
+let NormalizeName = (value:string) {
+    trim_end(@"\.+", tolower(trim(@"\s+", value)))
+};
+let NormalizeIP = (value:string) {
+    parse_ipv6(trim(@"\s+", value))
+};
+let UserKeys = toscalar(
+    print Selector = Users
+    | mv-expand Selector to typeof(string)
+    | extend Selector = tolower(trim(@"\s+", Selector))
+    | where isnotempty(Selector)
+    | summarize make_set(Selector)
+);
+let MatchedLogons = materialize(
+    IdentityLogonEvents
+    | where Timestamp >= StartDate
+    | where ActionType in~ ("LogonSuccess", "LogonFailed")
+    | extend QualifiedAccount = iff(
+        isnotempty(AccountDomain) and isnotempty(AccountName),
+        strcat(AccountDomain, "\\", AccountName), "")
+    | where set_has_element(UserKeys, tolower(trim(@"\s+", AccountName)))
+         or set_has_element(UserKeys, tolower(trim(@"\s+", AccountUpn)))
+         or set_has_element(UserKeys, tolower(trim(@"\s+", QualifiedAccount)))
+         or set_has_element(UserKeys, tolower(trim(@"\s+", AccountSid)))
+    | extend Account = tolower(coalesce(QualifiedAccount, AccountUpn, AccountName, AccountSid))
+    | project Timestamp, Account, ActionType, LogonType, FailureReason,
+              DeviceName, IPAddress, DestinationDeviceName, DestinationIPAddress, TargetDeviceName
+);
+let Endpoints = materialize(
+    union
+        (MatchedLogons
+         | extend Role = "Source", ReportedName = DeviceName, ReportedIP = IPAddress),
+        (MatchedLogons
+         | where isnotempty(TargetDeviceName)
+         | extend Role = "Target", ReportedName = TargetDeviceName, ReportedIP = ""),
+        (MatchedLogons
+         | where IncludeAuthDestination
+         | where isnotempty(DestinationDeviceName) or isnotempty(DestinationIPAddress)
+         | extend Role = "Authentication destination",
+                  ReportedName = DestinationDeviceName, ReportedIP = DestinationIPAddress)
+    | extend ReportedName = NormalizeName(ReportedName),
+             ReportedIP = trim(@"\s+", ReportedIP)
+    | extend IsLocalAlias = ReportedName in ("localhost", "localhost.localdomain", "ip6-localhost"),
+             NameAsIP = NormalizeIP(ReportedName)
+    | extend HostName = iff(isempty(NameAsIP), ReportedName, ""),
+             EndpointIP = coalesce(ReportedIP, iff(isnotempty(NameAsIP), ReportedName, ""))
+    | extend ExactKey = iff(not(IsLocalAlias) and HostName contains ".", HostName, ""),
+             ShortKey = iff(IsLocalAlias, "", tostring(split(HostName, ".")[0])),
+             IPKey = iff(isempty(HostName), NormalizeIP(EndpointIP), "")
+    | project Timestamp, Account, Role, ReportedName, HostName, EndpointIP,
+              IsLocalAlias, ExactKey, ShortKey, IPKey, ActionType, LogonType, FailureReason
+);
+let Inventory = materialize(
+    DeviceInfo
+    | where isnotempty(DeviceId)
+    | project DeviceId, DeviceName, Timestamp, MergedToDeviceId,
+              OnboardingStatus, SensorHealthState, OSPlatform, MachineGroup
+    | summarize arg_max(Timestamp, *) by DeviceId
+    | extend CanonicalId = coalesce(MergedToDeviceId, DeviceId),
+             InventoryName = NormalizeName(DeviceName)
+);
+let NamedInventory = materialize(
+    Inventory
+    | where isnotempty(InventoryName) and isempty(NormalizeIP(InventoryName))
+    | where InventoryName !in ("localhost", "localhost.localdomain", "ip6-localhost")
+    | distinct InventoryName, CanonicalId
+);
+let ExactNames =
+    NamedInventory
+    | where InventoryName contains "."
+    | summarize ExactCount = count(), ExactIds = make_set(CanonicalId, 20)
+        by ExactKey = InventoryName;
+let ShortNames =
+    NamedInventory
+    | extend ShortKey = tostring(split(InventoryName, ".")[0]),
+             IsBareName = iff(InventoryName contains ".", 0, 1)
+    | summarize HasBareName = max(IsBareName) by ShortKey, CanonicalId
+    | summarize ShortCount = count(), ShortIds = make_set(CanonicalId, 20),
+                HasBareName = max(HasBareName) by ShortKey;
+let IPRequests = materialize(
+    Endpoints
+    | where isnotempty(IPKey)
+    | where not(ipv6_is_in_any_range(IPKey, dynamic([
+        "::/128", "::1/128", "fe80::/10", "ff00::/8",
+        "::ffff:0:0/104", "::ffff:7f00:0/104", "::ffff:a9fe:0/112",
+        "::ffff:e000:0/100", "::ffff:ffff:ffff/128"
+    ])))
+    | distinct Timestamp, IPKey
+);
+let IPMatches =
+    IPRequests
+    | join kind=inner (
+        DeviceNetworkInfo
+        | where Timestamp >= StartDate - IpLookback
+        | where isnotempty(DeviceId)
+        | where NetworkAdapterStatus !in~ ("Down", "NotPresent", "LowerLayerDown")
+        | project SnapshotTime = Timestamp, NetworkDeviceId = DeviceId, IPAddresses
+        | mv-expand Address = parse_json(IPAddresses)
+        | extend IPKey = NormalizeIP(tostring(Address.IPAddress))
+        | where isnotempty(IPKey) and IPKey in (IPRequests | project IPKey)
+        | project SnapshotTime, NetworkDeviceId, IPKey
+    ) on IPKey
+    | where SnapshotTime between ((Timestamp - IpLookback) .. Timestamp)
+    | distinct Timestamp, IPKey, NetworkDeviceId
+    | join kind=leftouter (
+        Inventory | project NetworkDeviceId = DeviceId, CanonicalId
+    ) on NetworkDeviceId
+    | extend CandidateId = coalesce(CanonicalId, NetworkDeviceId)
+    | distinct Timestamp, IPKey, CandidateId
+    | summarize IPCount = count(), IPIds = make_set(CandidateId, 20) by Timestamp, IPKey;
+Endpoints
+| join kind=leftouter (ExactNames) on ExactKey
+| join kind=leftouter (ShortNames) on ShortKey
+| join kind=leftouter (IPMatches) on Timestamp, IPKey
+| extend CanUseShortName = isnotempty(ShortKey) and (isempty(ExactKey) or HasBareName == 1)
+| extend MatchMethod = case(
+    IsLocalAlias, "Local alias",
+    ExactCount > 1, "Ambiguous FQDN",
+    ExactCount == 1, "Exact FQDN",
+    CanUseShortName and ShortCount > 1, "Ambiguous short hostname",
+    CanUseShortName and ShortCount == 1, "Unique short hostname",
+    IPCount > 1, "Ambiguous IP",
+    IPCount == 1, "IP candidate",
+    isempty(HostName) and isempty(EndpointIP), "No endpoint identifier",
+    "Unmatched")
+| extend CandidateIds = case(
+    MatchMethod in ("Exact FQDN", "Ambiguous FQDN"), ExactIds,
+    MatchMethod in ("Unique short hostname", "Ambiguous short hostname"), ShortIds,
+    MatchMethod in ("IP candidate", "Ambiguous IP"), IPIds,
+    dynamic([]))
+| extend DeviceId = iff(array_length(CandidateIds) == 1, tostring(CandidateIds[0]), "")
+| join kind=leftouter (
+    Inventory
+    | where DeviceId == CanonicalId
+    | project DeviceId, MDEDeviceName = DeviceName, InventoryTimestamp = Timestamp,
+              OnboardingStatus, SensorHealthState, OSPlatform, MachineGroup
+) on DeviceId
+| extend Coverage = case(
+    MatchMethod == "Local alias", "Unresolved local alias",
+    MatchMethod startswith "Ambiguous", "Ambiguous device match",
+    MatchMethod == "No endpoint identifier", "No endpoint identifier",
+    isnull(InventoryTimestamp), "No matching DeviceInfo record",
+    isempty(OnboardingStatus), "Unknown onboarding status",
+    OnboardingStatus !~ "Onboarded", OnboardingStatus,
+    SensorHealthState =~ "Active", "Onboarded / sensor active",
+    "Onboarded / sensor state needs review")
+| extend Endpoint = coalesce(MDEDeviceName, HostName, EndpointIP, DeviceId, "(unknown)")
+| summarize
+    SuccessRows = countif(ActionType =~ "LogonSuccess"),
+    FailedRows = countif(ActionType =~ "LogonFailed"),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp),
+    ObservedNames = make_set_if(ReportedName, isnotempty(ReportedName), 20),
+    ObservedIPs = make_set_if(EndpointIP, isnotempty(EndpointIP), 20),
+    LogonTypes = make_set_if(LogonType, isnotempty(LogonType), 15),
+    FailureReasons = make_set_if(FailureReason, isnotempty(FailureReason), 15),
+    LatestDeviceInfo = max(InventoryTimestamp),
+    CandidateDeviceIds = take_any(CandidateIds)
+    by Account, Role, Endpoint, Coverage, MatchMethod, DeviceId,
+       OnboardingStatus, SensorHealthState, OSPlatform, MachineGroup
+| extend ReviewPriority = case(
+    Role == "Authentication destination", 2,
+    Coverage == "Onboarded / sensor active" and MatchMethod != "IP candidate", 1,
+    0)
+| order by Account asc, ReviewPriority asc, SuccessRows desc, FailedRows desc, LastSeen desc
+| project-away ReviewPriority
+
+
+
+//Another
+
+// Defender Boys | Logon Activity and Endpoint Coverage
+// Hunt for successful and failed logons involving accounts under investigation.
+// Set StartDate in UTC and add exact account names, UPNs, or SIDs to Users.
+// Review source devices, target hosts, and authentication destinations separately.
+// Coverage reflects the latest DeviceInfo snapshot. IP-only matches are provisional.
+let StartDate = datetime(2026-11-20 00:00:00);
+let Users = dynamic(["accountname", "accountname2"]);
+let IncludeAuthDestination = true;
+let IpLookback = 2h;
+let NormalizeName = (value:string) {
+    trim_end(@"\.+", tolower(trim(@"\s+", value)))
+};
+let NormalizeIP = (value:string) {
+    parse_ipv6(trim(@"\s+", value))
+};
+let LocalAliases = dynamic(["localhost", "localhost.localdomain", "ip6-localhost"]);
+let UserKeys = toscalar(
+    print Selector = Users
+    | mv-expand Selector to typeof(string)
+    | extend Selector = tolower(trim(@"\s+", Selector))
+    | where isnotempty(Selector)
+    | summarize make_set(Selector)
+);
+let Inventory = materialize(
+    DeviceInfo
+    | where isnotempty(DeviceId)
+    | project DeviceId, DeviceName, Timestamp, MergedToDeviceId,
+              OnboardingStatus, SensorHealthState, OSPlatform, MachineGroup
+    | summarize arg_max(Timestamp, *) by DeviceId
+    | extend CanonicalId = coalesce(MergedToDeviceId, DeviceId),
+             InventoryName = NormalizeName(DeviceName)
+);
+let NamedInventory = materialize(
+    Inventory
+    | where isnotempty(InventoryName) and isempty(NormalizeIP(InventoryName))
+    | where InventoryName !in (LocalAliases)
+    | distinct InventoryName, CanonicalId
+);
+let ExactNames =
+    NamedInventory
+    | where InventoryName contains "."
+    | summarize ExactCount = count(), ExactIds = make_set(CanonicalId, 100)
+        by ExactKey = InventoryName;
+let ShortNames =
+    NamedInventory
+    | extend ShortKey = tostring(split(InventoryName, ".")[0]),
+             IsFqdn = iff(InventoryName contains ".", 1, 0)
+    | summarize HasFqdn = max(IsFqdn) by ShortKey, CanonicalId
+    | summarize ShortCount = count(), ShortIds = make_set(CanonicalId, 100),
+                HasFqdn = max(HasFqdn) by ShortKey;
+let Endpoints = materialize(
+    IdentityLogonEvents
+    | where Timestamp >= StartDate
+    | where ActionType in~ ("LogonSuccess", "LogonFailed")
+    | extend QualifiedAccount = iff(
+        isnotempty(AccountDomain) and isnotempty(AccountName),
+        strcat(AccountDomain, "\\", AccountName), "")
+    | where set_has_element(UserKeys, tolower(trim(@"\s+", AccountName)))
+         or set_has_element(UserKeys, tolower(trim(@"\s+", AccountUpn)))
+         or set_has_element(UserKeys, tolower(trim(@"\s+", QualifiedAccount)))
+         or set_has_element(UserKeys, tolower(trim(@"\s+", AccountSid)))
+    | extend Account = tolower(coalesce(QualifiedAccount, AccountUpn, AccountName, AccountSid))
+    | extend Roles = dynamic(["Source", "Target", "Authentication destination"]),
+             Names = pack_array(DeviceName, TargetDeviceName, DestinationDeviceName),
+             IPs = pack_array(IPAddress, "", DestinationIPAddress)
+    | mv-expand Role = Roles to typeof(string),
+                ReportedName = Names to typeof(string),
+                ReportedIP = IPs to typeof(string)
+    | where Role != "Authentication destination" or IncludeAuthDestination
+    | extend ReportedName = NormalizeName(ReportedName),
+             ReportedIP = trim(@"\s+", ReportedIP)
+    | where Role == "Source" or isnotempty(ReportedName) or isnotempty(ReportedIP)
+    | extend IsLocalAlias = ReportedName in (LocalAliases),
+             NameAsIP = NormalizeIP(ReportedName)
+    | extend HostName = iff(isempty(NameAsIP), ReportedName, ""),
+             EndpointIP = coalesce(ReportedIP, iff(isnotempty(NameAsIP), ReportedName, ""))
+    | extend ExactKey = iff(not(IsLocalAlias) and HostName contains ".", HostName, ""),
+             ShortKey = iff(IsLocalAlias, "", tostring(split(HostName, ".")[0])),
+             IPKey = iff(isempty(HostName), NormalizeIP(EndpointIP), "")
+    | project Timestamp, Account, Role, ReportedName, HostName, EndpointIP,
+              IsLocalAlias, ExactKey, ShortKey, IPKey, ActionType, LogonType, FailureReason
+);
+let IPRequests = materialize(
+    Endpoints
+    | where isnotempty(IPKey)
+    | where not(ipv6_is_in_any_range(IPKey, dynamic([
+        "::/128", "::1/128", "fe80::/10", "ff00::/8",
+        "::ffff:0:0/104", "::ffff:7f00:0/104", "::ffff:a9fe:0/112",
+        "::ffff:e000:0/100", "::ffff:ffff:ffff/128"
+    ])))
+    | distinct Timestamp, IPKey
+);
+let IPMatches =
+    IPRequests
+    | join kind=inner (
+        DeviceNetworkInfo
+        | where Timestamp >= StartDate - IpLookback
+        | where isnotempty(DeviceId)
+        | where NetworkAdapterStatus !in~ ("Down", "NotPresent", "LowerLayerDown")
+        | project SnapshotTime = Timestamp, NetworkDeviceId = DeviceId, IPAddresses
+        | mv-expand Address = parse_json(IPAddresses)
+        | extend IPKey = NormalizeIP(tostring(Address.IPAddress))
+        | where isnotempty(IPKey) and IPKey in (IPRequests | project IPKey)
+        | project SnapshotTime, NetworkDeviceId, IPKey
+    ) on IPKey
+    | where SnapshotTime between ((Timestamp - IpLookback) .. Timestamp)
+    | distinct Timestamp, IPKey, NetworkDeviceId
+    | join kind=leftouter (
+        Inventory | project NetworkDeviceId = DeviceId, CanonicalId
+    ) on NetworkDeviceId
+    | extend CandidateId = coalesce(CanonicalId, NetworkDeviceId)
+    | distinct Timestamp, IPKey, CandidateId
+    | summarize IPCount = count(), IPIds = make_set(CandidateId, 100) by Timestamp, IPKey;
+Endpoints
+| join kind=leftouter (ExactNames) on ExactKey
+| join kind=leftouter (ShortNames) on ShortKey
+| join kind=leftouter (IPMatches) on Timestamp, IPKey
+| extend CanUseShortName = isnotempty(ShortKey) and (isempty(ExactKey) or HasFqdn == 0)
+| extend MatchMethod = case(
+    IsLocalAlias, "Local alias",
+    ExactCount > 1, "Ambiguous FQDN",
+    ExactCount == 1, "Exact FQDN",
+    CanUseShortName and ShortCount > 1, "Ambiguous short hostname",
+    CanUseShortName and ShortCount == 1, "Unique short hostname",
+    isnotempty(ExactKey) and ShortCount > 0, "FQDN differs from inventory",
+    IPCount > 1, "Ambiguous IP",
+    IPCount == 1, "IP candidate",
+    isempty(HostName) and isempty(EndpointIP), "No endpoint identifier",
+    "Unmatched")
+| extend CandidateIds = case(
+    MatchMethod in ("Exact FQDN", "Ambiguous FQDN"), ExactIds,
+    MatchMethod in ("Unique short hostname", "Ambiguous short hostname", "FQDN differs from inventory"), ShortIds,
+    MatchMethod in ("IP candidate", "Ambiguous IP"), IPIds,
+    dynamic([]))
+| extend DeviceId = iff(
+    MatchMethod in ("Exact FQDN", "Unique short hostname", "IP candidate"),
+    tostring(CandidateIds[0]), "")
+| join kind=leftouter (
+    Inventory
+    | where DeviceId == CanonicalId
+    | project DeviceId, MDEDeviceName = DeviceName, InventoryTimestamp = Timestamp,
+              OnboardingStatus, SensorHealthState, OSPlatform, MachineGroup
+) on DeviceId
+| extend Coverage = case(
+    MatchMethod == "Local alias", "Unresolved local alias",
+    MatchMethod startswith "Ambiguous", "Ambiguous device match",
+    MatchMethod == "FQDN differs from inventory", "Unverified device match",
+    MatchMethod == "No endpoint identifier", "No endpoint identifier",
+    isnull(InventoryTimestamp), "No matching DeviceInfo record",
+    isempty(OnboardingStatus), "Unknown onboarding status",
+    OnboardingStatus !~ "Onboarded", OnboardingStatus,
+    SensorHealthState =~ "Active", "Onboarded / sensor active",
+    "Onboarded / sensor state needs review")
+| extend Endpoint = coalesce(MDEDeviceName, HostName, EndpointIP, DeviceId, "(unknown)")
+| summarize
+    SuccessRows = countif(ActionType =~ "LogonSuccess"),
+    FailedRows = countif(ActionType =~ "LogonFailed"),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp),
+    ObservedNames = make_set_if(ReportedName, isnotempty(ReportedName), 20),
+    ObservedIPs = make_set_if(EndpointIP, isnotempty(EndpointIP), 20),
+    LogonTypes = make_set_if(LogonType, isnotempty(LogonType), 15),
+    FailureReasons = make_set_if(FailureReason, isnotempty(FailureReason), 15),
+    LatestDeviceInfo = max(InventoryTimestamp),
+    CandidateDeviceIds = make_set(CandidateIds, 100)
+    by Account, Role, Endpoint, Coverage, MatchMethod, DeviceId,
+       OnboardingStatus, SensorHealthState, OSPlatform, MachineGroup
+| extend ReviewPriority = case(
+    Role == "Authentication destination", 2,
+    Coverage == "Onboarded / sensor active" and MatchMethod != "IP candidate", 1,
+    0)
+| order by Account asc, ReviewPriority asc, SuccessRows desc, FailedRows desc, LastSeen desc
+| project-away ReviewPriority

@@ -1,0 +1,164 @@
+// Defender Boys
+// Potential Masquerading as Browser Process
+let ProcessLookback = 7d;
+let InventoryLookback = 30d;
+let CertificateLookback = 30d;
+let EnablePathOnlyExclusions = true;
+let FirefoxExcludedSHA256 = "ddc7a6c3a4b50d23daffe8e364c575fd7df9af9711b14d153b09553ddd3670a0";
+let ChromeNames = dynamic([
+    "chrome.exe", "GoogleUpdate.exe", "GoogleCrashHandler64.exe", "GoogleCrashHandler.exe",
+    "GoogleUpdateComRegisterShell64.exe", "GoogleUpdateSetup.exe", "GoogleUpdateOnDemand.exe",
+    "chrome_proxy.exe", "remote_assistance_host.exe", "remoting_native_messaging_host.exe",
+    "GoogleUpdateBroker.exe"
+]);
+let EdgeNames = dynamic([
+    "msedge.exe", "MicrosoftEdgeUpdate.exe", "identity_helper.exe", "msedgewebview2.exe",
+    "MicrosoftEdgeWebview2Setup.exe", "msedge_proxy.exe", "MicrosoftEdgeUpdateCore.exe",
+    "MicrosoftEdgeUpdateBroker.exe", "MicrosoftEdgeUpdateComRegisterShell64.exe",
+    "msedgerecovery.exe", "MicrosoftEdgeUpdateSetup.exe"
+]);
+let BraveNames = dynamic([
+    "brave.exe", "BraveUpdate.exe", "BraveCrashHandler64.exe", "BraveCrashHandler.exe",
+    "BraveUpdateOnDemand.exe", "brave_vpn_helper.exe", "BraveUpdateComRegisterShell64.exe"
+]);
+let FirefoxNames = dynamic([
+    "firefox.exe", "pingsender.exe", "default-browser-agent.exe", "maintenanceservice.exe",
+    "plugin-container.exe", "maintenanceservice_tmp.exe", "maintenanceservice_installer.exe",
+    "minidump-analyzer.exe"
+]);
+let IslandNames = dynamic([
+    "Island.exe", "IslandUpdate.exe", "IslandCrashHandler.exe", "IslandCrashHandler64.exe",
+    "IslandUpdateBroker.exe", "IslandUpdateOnDemand.exe", "IslandUpdateComRegisterShell64.exe",
+    "IslandUpdateSetup.exe"
+]);
+let OperaNames = dynamic(["opera.exe", "browser_assistant.exe"]);
+let WhaleNames = dynamic(["whale.exe", "whale_update.exe", "wusvc.exe"]);
+let ChromiumNames = dynamic(["chrmstp.exe", "notification_helper.exe", "elevation_service.exe"]);
+let ChromiumSigners = dynamic([
+    "Island Technology Inc.", "Citrix Systems, Inc.", "Brave Software, Inc.", "Google LLC",
+    "Google Inc", "Microsoft Corporation", "NAVER Corp.", "AVG Technologies USA, LLC",
+    "Avast Software s.r.o.", "PIRIFORM SOFTWARE LIMITED", "NortonLifeLock Inc.", "Opera Norway AS"
+]);
+let AutomationArgs = dynamic([
+    "--enable-features=networkservice,networkserviceinprocess",
+    "--type=crashpad-handler", "--enable-automation", "--disable-xss-auditor"
+]);
+// Translate Elastic path wildcards into anchored regular expressions.
+let HpPath = @"^[a-z]:\\program files\\hp\\sure click\\(?:.*\\)?servers\\chrome\.exe$";
+let DynatracePath = @"^[a-z]:\\program files\\dynatrace\\synthetic\\chrome-bin\\chrome\.exe$";
+let CentBrowserPath = @"^[a-z]:\\users\\.*\\desktop\\centbrowser\\chrome\.exe$";
+let EdgeUpdatePath = @"^[a-z]:\\program files \(x86\)\\microsoft\\edgeupdate\\microsoftedgeupdate\.exe$";
+let PlaywrightFirefoxPath = @"^[a-z]:\\users\\.*\\appdata\\local\\ms-playwright\\firefox-.*\\firefox\\firefox\.exe$";
+let ChromeAutomationPath = strcat(
+    @"^(?:[a-z]:\\users\\.*\\appdata\\local\\ms-playwright\\chromium-.*\\chrome-win\\chrome\.exe",
+    @"|[a-z]:\\users\\.*\\appdata\\local\\programs\\synthetics-recorder\\resources\\local-browsers\\chromium-.*\\chrome-win\\chrome\.exe",
+    @"|.*\\node_modules\\puppeteer\\.*\\win64-.*\\chrome-win\\chrome\.exe",
+    @"|[a-z]:\\program files \(x86\)\\invicti professional edition\\chromium\\chrome\.exe",
+    @"|[a-z]:\\program files\\end2end, inc\\arms html engine\\chrome\.exe",
+    @"|[a-z]:\\users\\.*\\appdata\\local\\.*burpsuitepro\\burpbrowser\\.*\\chrome\.exe",
+    @"|[a-z]:\\users\\.*\\appdata\\roaming\\.*burpsuite\\burpbrowser\\.*\\chrome\.exe",
+    @"|[a-z]:\\gradient\\connector\.service\\runtimes\\win-x64\\native\\chrome\.exe",
+    @"|[a-z]:\\program files \(x86\)\\netsparker enterprise agent-.\\chromium\\chrome\.exe)$"
+);
+let WindowsDevices =
+    DeviceInfo
+    | where Timestamp >= ago(InventoryLookback) and isnotempty(OSPlatform)
+    | summarize arg_max(Timestamp, OSPlatform) by DeviceId
+    | where OSPlatform startswith "Windows"
+    | project DeviceId, OSPlatform;
+let BrowserStarts = materialize(
+    DeviceProcessEvents
+    | where Timestamp >= ago(ProcessLookback) and ActionType == "ProcessCreated"
+    | extend NameKey = tolower(FileName)
+    | extend BrowserFamily = case(
+        FileName in~ (ChromeNames), "Chrome",
+        FileName in~ (EdgeNames) or NameKey matches regex @"^microsoftedge(?:updatesetup)?_x.*\.exe$", "Edge",
+        FileName in~ (BraveNames) or NameKey matches regex @"^braveupdatesetup.*\.exe$", "Brave",
+        FileName in~ (FirefoxNames), "Firefox",
+        FileName in~ (IslandNames), "Island",
+        FileName in~ (OperaNames) or NameKey matches regex @"^opera_.*\.exe$", "Opera",
+        FileName in~ (WhaleNames), "Whale",
+        FileName in~ (ChromiumNames), "Chromium",
+        "")
+    | where isnotempty(BrowserFamily)
+    | project Timestamp, DeviceId, DeviceName, ReportId, BrowserFamily, NameKey,
+              AccountDomain, AccountName, ProcessId, ProcessCommandLine, FileName, FolderPath,
+              SHA1, SHA256, InitiatingProcessFileName, InitiatingProcessCommandLine
+    | join kind=inner (WindowsDevices) on DeviceId
+    | extend PathBase = trim_end(@"\\+", replace_string(FolderPath, "/", "\\"))
+    | extend ExecutablePath = case(
+        isempty(PathBase), "",
+        PathBase endswith strcat("\\", FileName), PathBase,
+        strcat(PathBase, "\\", FileName))
+    | extend PathKey = tolower(ExecutablePath), HashKey = tolower(SHA1)
+    | project-away DeviceId1, PathBase
+);
+let Certificates =
+    DeviceFileCertificateInfo
+    | where Timestamp >= ago(CertificateLookback) and isnotempty(SHA1)
+    | where DeviceId in (BrowserStarts | distinct DeviceId)
+    | extend HashKey = tolower(SHA1)
+    | where HashKey in (BrowserStarts | where isnotempty(HashKey) | distinct HashKey)
+    | summarize arg_max(Timestamp, IsSigned, IsTrusted, Signer, Issuer, SignerHash, SignatureType)
+        by DeviceId, HashKey
+    | project-rename CertificateObservedAt = Timestamp;
+let FirefoxHashFallback =
+    BrowserStarts
+    | where BrowserFamily == "Firefox" and isempty(SHA256) and isnotempty(HashKey)
+    | distinct HashKey
+    | project HashKey, SHA1 = HashKey
+    | invoke FileProfile("SHA1", 1000)
+    | where SHA256 =~ FirefoxExcludedSHA256
+    | distinct HashKey
+    | extend ProfileMatchesFirefoxException = true;
+BrowserStarts
+| join kind=leftouter (Certificates) on DeviceId, HashKey
+| lookup kind=leftouter (FirefoxHashFallback) on HashKey
+| extend TrustedSignature = coalesce(IsSigned and IsTrusted, false)
+| extend ExpectedVendor = case(
+    BrowserFamily == "Chrome", Signer in~ ("Google LLC", "Google Inc"),
+    BrowserFamily == "Edge", Signer =~ "Microsoft Corporation",
+    BrowserFamily == "Brave", Signer in~ ("Brave Software, Inc.", "Google Inc"),
+    BrowserFamily == "Firefox", Signer =~ "Mozilla Corporation",
+    BrowserFamily == "Island", Signer =~ "Island Technology Inc.",
+    BrowserFamily == "Opera", Signer in~ ("Opera Norway AS", "Opera Software AS"),
+    BrowserFamily == "Whale", Signer =~ "NAVER Corp.",
+    BrowserFamily == "Chromium", Signer in~ (ChromiumSigners),
+    false)
+| where not(TrustedSignature and ExpectedVendor)
+| extend TrustedException = case(
+    BrowserFamily == "Chrome",
+        (Signer =~ "Bromium, Inc." and PathKey matches regex HpPath)
+        or (Signer =~ "Dynatrace LLC" and PathKey matches regex DynatracePath)
+        or (Signer =~ "MV INFORMATICA NORDESTE LTDA" and PathKey matches regex CentBrowserPath),
+    BrowserFamily == "Edge" and NameKey == "msedgewebview2.exe",
+        Signer in~ ("Bromium, Inc.", "Amazon.com Services LLC", "Code Systems Corporation"),
+    BrowserFamily == "Firefox" and NameKey == "default-browser-agent.exe",
+        Signer =~ "WATERFOX LIMITED",
+    false)
+| where not(TrustedSignature and TrustedException)
+| where not(EnablePathOnlyExclusions and (
+    (BrowserFamily == "Edge" and PathKey matches regex EdgeUpdatePath)
+    or (BrowserFamily == "Firefox" and PathKey matches regex PlaywrightFirefoxPath)))
+| where not(BrowserFamily == "Firefox" and (
+    SHA256 =~ FirefoxExcludedSHA256 or coalesce(ProfileMatchesFirefoxException, false)))
+| extend IsChromeAutomationPath = BrowserFamily == "Chrome" and PathKey matches regex ChromeAutomationPath
+| extend ParsedAutomationArgs = iff(
+    IsChromeAutomationPath,
+    coalesce(parse_command_line(tolower(ProcessCommandLine), "windows"), dynamic([])),
+    dynamic([]))
+| where array_length(set_intersect(ParsedAutomationArgs, AutomationArgs)) == 0
+| extend SignatureFinding = case(
+    isnull(CertificateObservedAt), "No same-device certificate observation",
+    IsSigned == false, "Unsigned",
+    IsTrusted == false, "Signature reported untrusted",
+    TrustedSignature and isnotempty(Signer), "Trusted signer outside the rule exceptions",
+    "Certificate observation incomplete")
+| project Timestamp, DeviceId, DeviceName, ReportId, OSPlatform, BrowserFamily,
+          FileName, ExecutablePath, FolderPath, ProcessId, ProcessCommandLine,
+          AccountDomain, AccountName, SHA1, SHA256,
+          SignatureFinding, IsSigned, IsTrusted, Signer, Issuer, SignerHash,
+          SignatureType, CertificateObservedAt, InitiatingProcessFileName,
+          InitiatingProcessCommandLine
+| order by Timestamp desc
+| where SignatureFinding !contains "No same-device certificate observation"
