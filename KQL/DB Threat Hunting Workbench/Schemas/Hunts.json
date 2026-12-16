@@ -1,0 +1,1370 @@
+{
+  "format": "defender-boys-workbench-hunts",
+  "version": 1,
+  "native": [
+    {
+      "id": "native-powershell",
+      "title": "PowerShell download and execution",
+      "category": "Endpoint",
+      "hypothesis": "A script host may have pulled remote content or executed an encoded command from an unexpected parent. Compare process lineage and outbound connections on the same host.",
+      "attackRefs": [
+        "T1059.001",
+        "T1105"
+      ],
+      "queries": [
+        {
+          "id": "starter-powershell-1",
+          "title": "PowerShell with download or encoding indicators",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"powershell.exe\", \"powershell_ise.exe\", \"pwsh.exe\", \"pwsh\") and (ProcessCommandLine contains \"DownloadString\" or ProcessCommandLine contains \"DownloadFile\" or ProcessCommandLine contains \"Invoke-WebRequest\" or ProcessCommandLine contains \"-encodedcommand\" or ProcessCommandLine contains \"FromBase64String\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A script host may have pulled remote content or executed an encoded command from an unexpected parent. Compare process lineage and outbound connections on the same host."
+        },
+        {
+          "id": "starter-powershell-2",
+          "title": "PowerShell outbound connections",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d)\n| where InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\", \"pwsh\") and RemoteIPType == \"Public\"\n| project Timestamp, DeviceName, ActionType, RemoteIP, RemoteUrl, RemotePort, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A script host may have pulled remote content or executed an encoded command from an unexpected parent. Compare process lineage and outbound connections on the same host."
+        }
+      ]
+    },
+    {
+      "id": "native-scripts",
+      "title": "Unexpected script runtimes",
+      "category": "Endpoint",
+      "hypothesis": "Interpreter activity from Office, browsers or temporary folders may indicate script execution initiated by user content. Compare with developer tooling and software updates.",
+      "attackRefs": [],
+      "queries": [
+        {
+          "id": "starter-scripts-1",
+          "title": "Script host with unusual parent or path",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"cscript.exe\", \"wscript.exe\", \"mshta.exe\", \"python.exe\", \"python3\", \"osascript\", \"node.exe\", \"bash\") and (InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\", \"outlook.exe\", \"msedge.exe\", \"chrome.exe\") or FolderPath contains \"\\\\Temp\\\\\" or FolderPath contains \"\\\\Downloads\\\\\" or FolderPath contains \"/tmp/\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Interpreter activity from Office, browsers or temporary folders may indicate script execution initiated by user content. Compare with developer tooling and software updates."
+        }
+      ]
+    },
+    {
+      "id": "native-cmd",
+      "title": "Windows command shell",
+      "category": "Endpoint",
+      "hypothesis": "Windows shell processes started by Office, script hosts or web workers may indicate chained execution. Compare against approved automation.",
+      "attackRefs": [
+        "T1059.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-cmd-1",
+          "title": "Command shell with unusual parent",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"cmd.exe\") and InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\", \"outlook.exe\", \"w3wp.exe\", \"mshta.exe\", \"wscript.exe\", \"cscript.exe\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Windows shell processes started by Office, script hosts or web workers may indicate chained execution. Compare against approved automation."
+        }
+      ]
+    },
+    {
+      "id": "native-unix",
+      "title": "Unix shell under web or service processes",
+      "category": "Endpoint",
+      "hypothesis": "Interactive-capable shells under web or service processes may indicate unusual server-side execution. Review service ownership and deployment scripts.",
+      "attackRefs": [
+        "T1059.004"
+      ],
+      "queries": [
+        {
+          "id": "starter-unix-1",
+          "title": "Shell spawned by web workers",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"sh\", \"bash\", \"dash\", \"zsh\", \"ksh\") and InitiatingProcessFileName in~ (\"nginx\", \"apache2\", \"httpd\", \"php-fpm\", \"tomcat\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Interactive-capable shells under web or service processes may indicate unusual server-side execution. Review service ownership and deployment scripts."
+        }
+      ]
+    },
+    {
+      "id": "native-webshell",
+      "title": "Web worker process and file activity",
+      "category": "Endpoint",
+      "hypothesis": "A web worker may have written a script or launched a shell. Correlate with release windows and approved application behavior.",
+      "attackRefs": [
+        "T1505.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-webshell-1",
+          "title": "Web worker launches a shell or compiler",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where InitiatingProcessFileName in~ (\"w3wp.exe\", \"httpd\", \"apache2\", \"nginx\", \"php-fpm\") and FileName in~ (\"cmd.exe\", \"powershell.exe\", \"csc.exe\", \"vbc.exe\", \"sh\", \"bash\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A web worker may have written a script or launched a shell. Correlate with release windows and approved application behavior."
+        },
+        {
+          "id": "starter-webshell-2",
+          "title": "Dynamic web file written by a web worker",
+          "tables": [
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceFileEvents\n| where Timestamp > ago(7d)\n| where InitiatingProcessFileName in~ (\"w3wp.exe\", \"httpd\", \"apache2\", \"php-fpm\") and (FileName endswith \".aspx\" or FileName endswith \".php\" or FileName endswith \".jsp\")\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA1, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A web worker may have written a script or launched a shell. Correlate with release windows and approved application behavior."
+        }
+      ]
+    },
+    {
+      "id": "native-wmi",
+      "title": "WMI execution and subscriptions",
+      "category": "Endpoint",
+      "hypothesis": "Unexpected WMI child processes or persistent subscriptions may indicate remote execution or persistence. Review hosts that normally run configuration management.",
+      "attackRefs": [
+        "T1047",
+        "T1546.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-wmi-1",
+          "title": "WMI execution events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"ProcessCreatedUsingWmiQuery\", \"RemoteWmiOperation\", \"WmiBindEventFilterToConsumer\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unexpected WMI child processes or persistent subscriptions may indicate remote execution or persistence. Review hosts that normally run configuration management."
+        },
+        {
+          "id": "starter-wmi-2",
+          "title": "WMI provider launches a shell",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where InitiatingProcessFileName in~ (\"wmiprvse.exe\") and FileName in~ (\"cmd.exe\", \"powershell.exe\", \"pwsh.exe\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unexpected WMI child processes or persistent subscriptions may indicate remote execution or persistence. Review hosts that normally run configuration management."
+        }
+      ]
+    },
+    {
+      "id": "native-tasks",
+      "title": "Scheduled task changes",
+      "category": "Endpoint",
+      "hypothesis": "Unexpected task registration or updates could establish recurring execution. Review the registering process and task details around the same timestamp.",
+      "attackRefs": [
+        "T1053.005"
+      ],
+      "queries": [
+        {
+          "id": "starter-tasks-1",
+          "title": "Task creation and updates",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"ScheduledTaskCreated\", \"ScheduledTaskUpdated\", \"ScheduledTaskEnabled\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unexpected task registration or updates could establish recurring execution. Review the registering process and task details around the same timestamp."
+        },
+        {
+          "id": "starter-tasks-2",
+          "title": "Task tooling with registration indicators",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"schtasks.exe\", \"powershell.exe\", \"pwsh.exe\") and (ProcessCommandLine contains \"/create\" or ProcessCommandLine contains \"Register-ScheduledTask\" or ProcessCommandLine contains \"Set-ScheduledTask\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unexpected task registration or updates could establish recurring execution. Review the registering process and task details around the same timestamp."
+        }
+      ]
+    },
+    {
+      "id": "native-services",
+      "title": "New or modified Windows services",
+      "category": "Endpoint",
+      "hypothesis": "A service may have been installed to run an unexpected binary. Compare installation accounts, executable paths and change tickets.",
+      "attackRefs": [
+        "T1543.003",
+        "T1569.002"
+      ],
+      "queries": [
+        {
+          "id": "starter-services-1",
+          "title": "Service installation events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"ServiceInstalled\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A service may have been installed to run an unexpected binary. Compare installation accounts, executable paths and change tickets."
+        },
+        {
+          "id": "starter-services-2",
+          "title": "Service management processes",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where (FileName in~ (\"sc.exe\") and (ProcessCommandLine contains \" create \" or ProcessCommandLine contains \" config \" or ProcessCommandLine contains \" start \")) or (FileName in~ (\"powershell.exe\", \"pwsh.exe\") and (ProcessCommandLine contains \"New-Service\" or ProcessCommandLine contains \"Set-Service\"))\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A service may have been installed to run an unexpected binary. Compare installation accounts, executable paths and change tickets."
+        }
+      ]
+    },
+    {
+      "id": "native-autorun",
+      "title": "Registry Run keys and startup folders",
+      "category": "Endpoint",
+      "hypothesis": "A previously unseen image or script may be configured to launch at sign-in. Review the value data, writing process and image prevalence.",
+      "attackRefs": [
+        "T1547.001"
+      ],
+      "queries": [
+        {
+          "id": "starter-autorun-1",
+          "title": "Run and RunOnce value writes",
+          "tables": [
+            "DeviceRegistryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceRegistryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"RegistryValueSet\") and (RegistryKey contains \"\\\\CurrentVersion\\\\Run\" or RegistryKey contains \"\\\\Explorer\\\\StartupApproved\\\\\")\n| project Timestamp, DeviceName, ActionType, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A previously unseen image or script may be configured to launch at sign-in. Review the value data, writing process and image prevalence."
+        },
+        {
+          "id": "starter-autorun-2",
+          "title": "Files written to a Startup folder",
+          "tables": [
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceFileEvents\n| where Timestamp > ago(7d)\n| where FolderPath contains \"\\\\Start Menu\\\\Programs\\\\Startup\"\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA1, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A previously unseen image or script may be configured to launch at sign-in. Review the value data, writing process and image prevalence."
+        }
+      ]
+    },
+    {
+      "id": "native-registry",
+      "title": "Sensitive registry changes",
+      "category": "Endpoint",
+      "hypothesis": "Changes under policy, service or logon configuration might alter endpoint behavior. Verify the writer and expected configuration baseline.",
+      "attackRefs": [
+        "T1112"
+      ],
+      "queries": [
+        {
+          "id": "starter-registry-1",
+          "title": "Writes under sensitive registry paths",
+          "tables": [
+            "DeviceRegistryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceRegistryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"RegistryValueSet\", \"RegistryKeyCreated\", \"RegistryKeyDeleted\", \"RegistryValueDeleted\") and (RegistryKey contains \"\\\\CurrentVersion\\\\Policies\" or RegistryKey contains \"\\\\CurrentControlSet\\\\Services\" or RegistryKey contains \"\\\\CurrentVersion\\\\Winlogon\")\n| project Timestamp, DeviceName, ActionType, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Changes under policy, service or logon configuration might alter endpoint behavior. Verify the writer and expected configuration baseline."
+        }
+      ]
+    },
+    {
+      "id": "native-dll",
+      "title": "DLL loads from writable locations",
+      "category": "Endpoint",
+      "hypothesis": "Modules loaded from profile or temporary directories by Windows binaries could indicate side-loading. Check signer, file prevalence and expected dependency locations.",
+      "attackRefs": [
+        "T1574.001",
+        "T1574.002"
+      ],
+      "queries": [
+        {
+          "id": "starter-dll-1",
+          "title": "DLL loaded from profile, downloads or temp",
+          "tables": [
+            "DeviceImageLoadEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceImageLoadEvents\n| where Timestamp > ago(7d)\n| where FileName endswith \".dll\" and (FolderPath contains \"\\\\AppData\\\\\" or FolderPath contains \"\\\\Downloads\\\\\" or FolderPath contains \"\\\\Temp\\\\\")\n| project Timestamp, DeviceName, FileName, FolderPath, SHA1, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Modules loaded from profile or temporary directories by Windows binaries could indicate side-loading. Check signer, file prevalence and expected dependency locations."
+        }
+      ]
+    },
+    {
+      "id": "native-proxy",
+      "title": "Signed binary proxy execution",
+      "category": "Endpoint",
+      "hypothesis": "Built-in Windows binaries may be used to launch scripts, unusual modules or externally sourced content. Review arguments, parent process and application context.",
+      "attackRefs": [
+        "T1218",
+        "T1218.005",
+        "T1218.010",
+        "T1218.011"
+      ],
+      "queries": [
+        {
+          "id": "starter-proxy-1",
+          "title": "Proxy binaries with URL or unusual path indicators",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"mshta.exe\", \"regsvr32.exe\", \"rundll32.exe\") and (ProcessCommandLine contains \"http:\" or ProcessCommandLine contains \"https:\" or ProcessCommandLine contains \"javascript:\" or ProcessCommandLine contains \"\\\\Temp\\\\\" or ProcessCommandLine contains \"\\\\AppData\\\\\" or ProcessCommandLine contains \".sct\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Built-in Windows binaries may be used to launch scripts, unusual modules or externally sourced content. Review arguments, parent process and application context."
+        }
+      ]
+    },
+    {
+      "id": "native-lsass",
+      "title": "LSASS access and credential dump leads",
+      "category": "Endpoint",
+      "hypothesis": "Credential-access activity may generate LSASS protection events or dump tooling. Check security tooling, process lineage and output files before attributing intent.",
+      "attackRefs": [
+        "T1003",
+        "T1003.001"
+      ],
+      "queries": [
+        {
+          "id": "starter-lsass-1",
+          "title": "LSASS protection and memory-write events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"AsrLsassCredentialTheftAudited\", \"AsrLsassCredentialTheftBlocked\", \"WriteToLsassProcessMemory\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Credential-access activity may generate LSASS protection events or dump tooling. Check security tooling, process lineage and output files before attributing intent."
+        },
+        {
+          "id": "starter-lsass-2",
+          "title": "Dump tooling mentioning LSASS",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"procdump.exe\", \"procdump64.exe\", \"rundll32.exe\") and (ProcessCommandLine contains \"lsass\" or ProcessCommandLine contains \"comsvcs.dll\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Credential-access activity may generate LSASS protection events or dump tooling. Check security tooling, process lineage and output files before attributing intent."
+        }
+      ]
+    },
+    {
+      "id": "native-directory-replication",
+      "title": "Unexpected directory replication",
+      "category": "Identity",
+      "hypothesis": "Directory replication attributed to an unusual actor or client may indicate replication abuse. Compare with known domain controllers and synchronization identities.",
+      "attackRefs": [
+        "T1003.006"
+      ],
+      "queries": [
+        {
+          "id": "starter-directory-replication-1",
+          "title": "Directory replication activity",
+          "tables": [
+            "IdentityDirectoryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nIdentityDirectoryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"Directory Service replication\")\n| project Timestamp, ActionType, AccountUpn, DeviceName, TargetDeviceName, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Directory replication attributed to an unusual actor or client may indicate replication abuse. Compare with known domain controllers and synchronization identities."
+        }
+      ]
+    },
+    {
+      "id": "native-local-account",
+      "title": "Local account and group changes",
+      "category": "Identity",
+      "hypothesis": "An unexpected local account or group change may establish access. Compare device role, actor and privileged group membership against authorized changes.",
+      "attackRefs": [
+        "T1136.001",
+        "T1098.007"
+      ],
+      "queries": [
+        {
+          "id": "starter-local-account-1",
+          "title": "Local account creation and group changes",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"UserAccountCreated\", \"UserAccountAddedToLocalGroup\", \"UserAccountRemovedFromLocalGroup\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An unexpected local account or group change may establish access. Compare device role, actor and privileged group membership against authorized changes."
+        }
+      ]
+    },
+    {
+      "id": "native-group",
+      "title": "Active Directory group and delegation changes",
+      "category": "Identity",
+      "hypothesis": "An account may have gained new access through group membership or delegation changes. Review affected objects and the initiating identity.",
+      "attackRefs": [
+        "T1098"
+      ],
+      "queries": [
+        {
+          "id": "starter-group-1",
+          "title": "Directory group and delegation changes",
+          "tables": [
+            "IdentityDirectoryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nIdentityDirectoryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"Group Membership changed\", \"Account Delegation changed\", \"Account Constrained Delegation State changed\", \"Account Constrained Delegation SPNs changed\", \"Sensitive DACL changed\")\n| project Timestamp, ActionType, AccountUpn, DeviceName, TargetDeviceName, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An account may have gained new access through group membership or delegation changes. Review affected objects and the initiating identity."
+        }
+      ]
+    },
+    {
+      "id": "native-spray",
+      "title": "Password spray candidates",
+      "category": "Identity",
+      "hypothesis": "A source may have attempted authentication across many accounts in a short window. Compare application mix, known egress ranges and later successes.",
+      "attackRefs": [
+        "T1110",
+        "T1110.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-spray-1",
+          "title": "Entra failures across accounts",
+          "tables": [
+            "EntraIdSignInEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nEntraIdSignInEvents\n| where Timestamp > ago(7d) and ErrorCode == 50126 and isnotempty(IPAddress) and isnotempty(AccountUpn)\n| summarize Attempts=count(), Accounts=dcount(AccountUpn), SampleAccounts=make_set(AccountUpn, 20) by IPAddress, Window=bin(Timestamp, 30m)\n| where Accounts >= 8\n| top 200 by Accounts desc",
+          "guidance": "A source may have attempted authentication across many accounts in a short window. Compare application mix, known egress ranges and later successes."
+        },
+        {
+          "id": "starter-spray-2",
+          "title": "Endpoint detections for brute-force activity",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"BruteForceActivityDetected\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A source may have attempted authentication across many accounts in a short window. Compare application mix, known egress ranges and later successes."
+        }
+      ]
+    },
+    {
+      "id": "native-remote",
+      "title": "Remote interactive logon and administration",
+      "category": "Network",
+      "hypothesis": "An unexpected workstation may have initiated remote access to a sensitive host. Compare with approved jump hosts, admin schedules and initiating account context.",
+      "attackRefs": [
+        "T1021",
+        "T1021.001",
+        "T1021.004",
+        "T1021.006"
+      ],
+      "queries": [
+        {
+          "id": "starter-remote-1",
+          "title": "Successful remote-interactive logons",
+          "tables": [
+            "DeviceLogonEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceLogonEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"LogonSuccess\") and LogonType =~ \"RemoteInteractive\"\n| project Timestamp, DeviceName, AccountName, AccountDomain, LogonType, RemoteIP, RemoteDeviceName, IsLocalAdmin, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An unexpected workstation may have initiated remote access to a sensitive host. Compare with approved jump hosts, admin schedules and initiating account context."
+        },
+        {
+          "id": "starter-remote-2",
+          "title": "RDP, SSH and WinRM connections",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d)\n| where RemotePort in (22, 3389, 5985, 5986)\n| project Timestamp, DeviceName, ActionType, RemoteIP, RemoteUrl, RemotePort, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An unexpected workstation may have initiated remote access to a sensitive host. Compare with approved jump hosts, admin schedules and initiating account context."
+        }
+      ]
+    },
+    {
+      "id": "native-smb",
+      "title": "Administrative share access",
+      "category": "Network",
+      "hypothesis": "Administrative SMB shares may have been accessed from an unusual host or identity. Compare file copies with service or task changes on the destination.",
+      "attackRefs": [
+        "T1021.002",
+        "T1135",
+        "T1570"
+      ],
+      "queries": [
+        {
+          "id": "starter-smb-1",
+          "title": "File activity targeting administrative shares",
+          "tables": [
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceFileEvents\n| where Timestamp > ago(7d)\n| where RequestProtocol =~ \"SMB\" and (ShareName in~ (\"ADMIN$\", \"C$\", \"IPC$\") or ShareName endswith \"$\")\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA1, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Administrative SMB shares may have been accessed from an unusual host or identity. Compare file copies with service or task changes on the destination."
+        },
+        {
+          "id": "starter-smb-2",
+          "title": "SMB sessions and file copy",
+          "tables": [
+            "IdentityDirectoryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nIdentityDirectoryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"SMB session\", \"SmbFileCopy\")\n| project Timestamp, ActionType, AccountUpn, DeviceName, TargetDeviceName, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Administrative SMB shares may have been accessed from an unusual host or identity. Compare file copies with service or task changes on the destination."
+        }
+      ]
+    },
+    {
+      "id": "native-discovery",
+      "title": "Local environment discovery commands",
+      "category": "Endpoint",
+      "hypothesis": "A short burst of inventory commands may indicate host or account discovery following execution. Review command lines and correlate activity by device and account.",
+      "attackRefs": [
+        "T1082",
+        "T1033",
+        "T1016",
+        "T1049",
+        "T1057",
+        "T1018"
+      ],
+      "queries": [
+        {
+          "id": "starter-discovery-1",
+          "title": "Host, user, process and network discovery tooling",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"systeminfo.exe\", \"whoami.exe\", \"ipconfig.exe\", \"netstat.exe\", \"tasklist.exe\", \"nltest.exe\", \"net.exe\", \"hostname.exe\", \"ifconfig\", \"ip\", \"ps\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A short burst of inventory commands may indicate host or account discovery following execution. Review command lines and correlate activity by device and account."
+        }
+      ]
+    },
+    {
+      "id": "native-ldap",
+      "title": "Directory discovery queries",
+      "category": "Identity",
+      "hypothesis": "A principal may be gathering information about domain users, groups or computers. Compare LDAP and SAMR patterns against baseline and correlate with process activity.",
+      "attackRefs": [
+        "T1087.002",
+        "T1069.002",
+        "T1482"
+      ],
+      "queries": [
+        {
+          "id": "starter-ldap-1",
+          "title": "LDAP and SAMR directory activity",
+          "tables": [
+            "IdentityQueryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nIdentityQueryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"LDAP query\", \"LdapQuery\", \"SAMR query\")\n| project Timestamp, DeviceName, AccountName, ActionType, Query, QueryTarget, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A principal may be gathering information about domain users, groups or computers. Compare LDAP and SAMR patterns against baseline and correlate with process activity."
+        },
+        {
+          "id": "starter-ldap-2",
+          "title": "Domain trust enumeration",
+          "tables": [
+            "IdentityDirectoryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nIdentityDirectoryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"Domain trusts enumerated\")\n| project Timestamp, ActionType, AccountUpn, DeviceName, TargetDeviceName, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A principal may be gathering information about domain users, groups or computers. Compare LDAP and SAMR patterns against baseline and correlate with process activity."
+        }
+      ]
+    },
+    {
+      "id": "native-phishing",
+      "title": "Phishing delivery and user clicks",
+      "category": "Email & collaboration",
+      "hypothesis": "A phishing message may have reached a mailbox or prompted a user click. Pivot by message ID, then review delivery state, URLs, attachments and subsequent sign-ins.",
+      "attackRefs": [
+        "T1566",
+        "T1566.001",
+        "T1566.002",
+        "T1204.002",
+        "T1204.001"
+      ],
+      "queries": [
+        {
+          "id": "starter-phishing-1",
+          "title": "Emails classified as phishing",
+          "tables": [
+            "EmailEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nEmailEvents\n| where Timestamp > ago(7d)\n| where ThreatTypes has \"Phish\"\n| project Timestamp, NetworkMessageId, SenderFromAddress, RecipientEmailAddress, Subject, DeliveryAction, LatestDeliveryLocation, AttachmentCount, UrlCount, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A phishing message may have reached a mailbox or prompted a user click. Pivot by message ID, then review delivery state, URLs, attachments and subsequent sign-ins."
+        },
+        {
+          "id": "starter-phishing-2",
+          "title": "Safe Links clicks with threat or click-through indicators",
+          "tables": [
+            "UrlClickEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nUrlClickEvents\n| where Timestamp > ago(7d)\n| where ThreatTypes has \"Phish\" or IsClickedThrough == true\n| project Timestamp, NetworkMessageId, AccountUpn, Url, ActionType, ThreatTypes, IsClickedThrough, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A phishing message may have reached a mailbox or prompted a user click. Pivot by message ID, then review delivery state, URLs, attachments and subsequent sign-ins."
+        }
+      ]
+    },
+    {
+      "id": "native-forwarding",
+      "title": "Mailbox forwarding and inbox rules",
+      "category": "Email & collaboration",
+      "hypothesis": "Mailbox rules may have redirected or deleted mail following suspected identity compromise. Review rule parameters, forwarding destination and legitimate delegates.",
+      "attackRefs": [
+        "T1114.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-forwarding-1",
+          "title": "Mailbox forwarding or inbox rule changes",
+          "tables": [
+            "CloudAppEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nCloudAppEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"New-InboxRule\", \"Set-InboxRule\", \"UpdateInboxRules\", \"Set-Mailbox\")\n| project Timestamp, ActionType, Application, AccountId, IPAddress, ObjectName, UserAgent, RawEventData, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Mailbox rules may have redirected or deleted mail following suspected identity compromise. Review rule parameters, forwarding destination and legitimate delegates."
+        }
+      ]
+    },
+    {
+      "id": "native-consent",
+      "title": "Cloud app consent and credentials",
+      "category": "Cloud & SaaS",
+      "hypothesis": "A new consent grant or application credential may establish durable access. Review publisher, actor, scopes, target application and subsequent service principal sign-ins.",
+      "attackRefs": [
+        "T1098.001",
+        "T1550.001"
+      ],
+      "queries": [
+        {
+          "id": "starter-consent-1",
+          "title": "Consent, grants and service principal credentials",
+          "tables": [
+            "CloudAppEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nCloudAppEvents\n| where Timestamp > ago(7d)\n| where ActionType contains \"Consent to application\" or ActionType contains \"permission grant\" or ActionType contains \"service principal credentials\" or ActionType contains \"application credentials\"\n| project Timestamp, ActionType, Application, AccountId, IPAddress, ObjectName, UserAgent, RawEventData, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A new consent grant or application credential may establish durable access. Review publisher, actor, scopes, target application and subsequent service principal sign-ins."
+        },
+        {
+          "id": "starter-consent-2",
+          "title": "Recent service principal sign-ins",
+          "tables": [
+            "EntraIdSpnSignInEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nEntraIdSpnSignInEvents\n| where Timestamp > ago(7d)\n| top 200 by Timestamp desc",
+          "guidance": "A new consent grant or application credential may establish durable access. Review publisher, actor, scopes, target application and subsequent service principal sign-ins."
+        }
+      ]
+    },
+    {
+      "id": "native-manipulation",
+      "title": "Security controls and event log changes",
+      "category": "Endpoint",
+      "hypothesis": "Endpoint protections or audit trails may have been changed after initial access. Correlate the control change with the responsible process and maintenance records.",
+      "attackRefs": [
+        "T1070.001",
+        "T1562.001",
+        "T1562.004"
+      ],
+      "queries": [
+        {
+          "id": "starter-manipulation-1",
+          "title": "Tamper, auditing and firewall events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"TamperingAttempt\", \"SecurityLogCleared\", \"AuditPolicyModification\", \"FirewallServiceStopped\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Endpoint protections or audit trails may have been changed after initial access. Correlate the control change with the responsible process and maintenance records."
+        },
+        {
+          "id": "starter-manipulation-2",
+          "title": "Event log and Defender settings tooling",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where (FileName in~ (\"wevtutil.exe\") and (ProcessCommandLine contains \" cl \" or ProcessCommandLine contains \" clear-log \")) or (FileName in~ (\"powershell.exe\", \"pwsh.exe\") and (ProcessCommandLine contains \"Set-MpPreference\" or ProcessCommandLine contains \"Add-MpPreference\" or ProcessCommandLine contains \"Clear-EventLog\"))\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Endpoint protections or audit trails may have been changed after initial access. Correlate the control change with the responsible process and maintenance records."
+        }
+      ]
+    },
+    {
+      "id": "native-archive",
+      "title": "Archive staging and collection",
+      "category": "Endpoint",
+      "hypothesis": "Archive tooling may have consolidated data before transfer. Correlate with newly created archives and external connections by the same device and account.",
+      "attackRefs": [
+        "T1560",
+        "T1560.001",
+        "T1074.001"
+      ],
+      "queries": [
+        {
+          "id": "starter-archive-1",
+          "title": "Archive utility and compression activity",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"7z.exe\", \"7za.exe\", \"rar.exe\", \"winrar.exe\", \"tar.exe\", \"tar\", \"zip\") or (ProcessCommandLine contains \"Compress-Archive\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Archive tooling may have consolidated data before transfer. Correlate with newly created archives and external connections by the same device and account."
+        },
+        {
+          "id": "starter-archive-2",
+          "title": "New archives created under staging locations",
+          "tables": [
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceFileEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"FileCreated\") and (FileName endswith \".zip\" or FileName endswith \".7z\" or FileName endswith \".rar\") and (FolderPath contains \"\\\\Temp\\\\\" or FolderPath contains \"\\\\Users\\\\Public\\\\\" or FolderPath contains \"/tmp/\")\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA1, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Archive tooling may have consolidated data before transfer. Correlate with newly created archives and external connections by the same device and account."
+        }
+      ]
+    },
+    {
+      "id": "native-cloud-storage",
+      "title": "Cloud storage reads and transfers",
+      "category": "Cloud & SaaS",
+      "hypothesis": "A principal may have downloaded or synchronized unusually large numbers of cloud objects. Review expected bulk jobs, IP address, account and application context.",
+      "attackRefs": [
+        "T1213",
+        "T1530",
+        "T1567.002"
+      ],
+      "queries": [
+        {
+          "id": "starter-cloud-storage-1",
+          "title": "Cloud file reads grouped by actor and IP",
+          "tables": [
+            "CloudAppEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nCloudAppEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"FileDownloaded\", \"FileSyncDownloadedFull\", \"FileAccessed\") and isnotempty(AccountId)\n| summarize Operations=count(), Objects=dcount(ObjectName), Samples=make_set(ObjectName, 10) by AccountId, Application, IPAddress, Window=bin(Timestamp, 1h)\n| where Operations >= 50\n| top 200 by Operations desc",
+          "guidance": "A principal may have downloaded or synchronized unusually large numbers of cloud objects. Review expected bulk jobs, IP address, account and application context."
+        },
+        {
+          "id": "starter-cloud-storage-2",
+          "title": "Outbound activity from file transfer clients",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d)\n| where InitiatingProcessFileName in~ (\"rclone.exe\", \"rclone\", \"azcopy.exe\", \"azcopy\", \"winscp.exe\") and RemoteIPType == \"Public\"\n| project Timestamp, DeviceName, ActionType, RemoteIP, RemoteUrl, RemotePort, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A principal may have downloaded or synchronized unusually large numbers of cloud objects. Review expected bulk jobs, IP address, account and application context."
+        }
+      ]
+    },
+    {
+      "id": "native-usb",
+      "title": "Removable storage activity",
+      "category": "Endpoint",
+      "hypothesis": "Files may have been transferred to removable media or execution may have followed insertion. Check device-control policy, file classification and approved exceptions.",
+      "attackRefs": [
+        "T1052.001",
+        "T1091"
+      ],
+      "queries": [
+        {
+          "id": "starter-usb-1",
+          "title": "Mount and file activity for removable media",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"UsbDriveMounted\", \"RemovableStorageFileEvent\", \"RemovableStoragePolicyTriggered\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Files may have been transferred to removable media or execution may have followed insertion. Check device-control policy, file classification and approved exceptions."
+        }
+      ]
+    },
+    {
+      "id": "native-dns",
+      "title": "DNS traffic from unusual processes",
+      "category": "Network",
+      "hypothesis": "Uncommon script or utility processes may be using DNS for command and control. Compare destination patterns with approved software and resolver telemetry.",
+      "attackRefs": [
+        "T1071.004"
+      ],
+      "queries": [
+        {
+          "id": "starter-dns-1",
+          "title": "DNS telemetry for scripting runtimes",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"DnsConnectionInspected\") and InitiatingProcessFileName in~ (\"powershell.exe\", \"pwsh.exe\", \"python.exe\", \"python3\", \"wscript.exe\", \"cscript.exe\")\n| project Timestamp, DeviceName, ActionType, RemoteIP, RemoteUrl, RemotePort, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Uncommon script or utility processes may be using DNS for command and control. Compare destination patterns with approved software and resolver telemetry."
+        }
+      ]
+    },
+    {
+      "id": "native-ransomware",
+      "title": "Ransomware precursors and recovery interference",
+      "category": "Endpoint",
+      "hypothesis": "An actor may have attempted to inhibit recovery ahead of widespread file modification. Compare recovery utility use and protection events to maintenance activity.",
+      "attackRefs": [
+        "T1490",
+        "T1486"
+      ],
+      "queries": [
+        {
+          "id": "starter-ransomware-1",
+          "title": "Recovery and shadow-copy utility activity",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"vssadmin.exe\", \"wbadmin.exe\", \"bcdedit.exe\", \"diskshadow.exe\") and (ProcessCommandLine contains \"delete\" or ProcessCommandLine contains \"resize\" or ProcessCommandLine contains \"recoveryenabled\" or ProcessCommandLine contains \"bootstatuspolicy\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An actor may have attempted to inhibit recovery ahead of widespread file modification. Compare recovery utility use and protection events to maintenance activity."
+        },
+        {
+          "id": "starter-ransomware-2",
+          "title": "Ransomware and protected-folder events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"AsrRansomwareAudited\", \"AsrRansomwareBlocked\", \"ControlledFolderAccessViolationAudited\", \"ControlledFolderAccessViolationBlocked\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An actor may have attempted to inhibit recovery ahead of widespread file modification. Compare recovery utility use and protection events to maintenance activity."
+        }
+      ]
+    },
+    {
+      "id": "native-inject",
+      "title": "Remote process memory activity",
+      "category": "Endpoint",
+      "hypothesis": "Remote thread and memory events may indicate cross-process execution. Review originating and target processes, their publishers and expected endpoint tooling.",
+      "attackRefs": [
+        "T1055"
+      ],
+      "queries": [
+        {
+          "id": "starter-inject-1",
+          "title": "Remote process memory and thread events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"CreateRemoteThreadApiCall\", \"NtAllocateVirtualMemoryRemoteApiCall\", \"NtMapViewOfSectionRemoteApiCall\", \"QueueUserApcRemoteApiCall\", \"SetThreadContextRemoteApiCall\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Remote thread and memory events may indicate cross-process execution. Review originating and target processes, their publishers and expected endpoint tooling."
+        }
+      ]
+    },
+    {
+      "id": "native-entra-drift",
+      "title": "Session seen across Entra devices",
+      "category": "Identity",
+      "hypothesis": "A single account session may have been observed on multiple known devices. Compare token flow, user agent, IP and approved device changes.",
+      "attackRefs": [
+        "T1539",
+        "T1550.004"
+      ],
+      "queries": [
+        {
+          "id": "starter-entra-drift-1",
+          "title": "Successful sessions with multiple known device IDs",
+          "tables": [
+            "EntraIdSignInEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nEntraIdSignInEvents\n| where Timestamp > ago(7d) and ErrorCode == 0\n| where isnotempty(AccountUpn) and isnotempty(SessionId) and isnotempty(EntraIdDeviceId)\n| summarize FirstSeen=min(Timestamp), LastSeen=max(Timestamp), DeviceCount=dcount(EntraIdDeviceId), Devices=make_set(EntraIdDeviceId, 20), IPs=make_set(IPAddress, 20), UserAgents=make_set(UserAgent, 20) by AccountUpn, SessionId\n| where DeviceCount > 1\n| top 200 by LastSeen desc",
+          "guidance": "A single account session may have been observed on multiple known devices. Compare token flow, user agent, IP and approved device changes."
+        }
+      ]
+    },
+    {
+      "id": "native-ca",
+      "title": "Conditional Access blocks",
+      "category": "Identity",
+      "hypothesis": "An identity may be repeatedly attempting access from blocked contexts. Review policies, risk context and later successful sign-ins.",
+      "attackRefs": [],
+      "queries": [
+        {
+          "id": "starter-ca-1",
+          "title": "Interactive Conditional Access blocks",
+          "tables": [
+            "EntraIdSignInEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nEntraIdSignInEvents\n| where Timestamp > ago(7d)\n| where ErrorCode == 53003 and LogonType !contains \"nonInteractiveUser\"\n| project Timestamp, AccountUpn, Application, IPAddress, Country, DeviceName, ErrorCode, ConditionalAccessStatus, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An identity may be repeatedly attempting access from blocked contexts. Review policies, risk context and later successful sign-ins."
+        }
+      ]
+    },
+    {
+      "id": "native-iis",
+      "title": "Unexpected IIS worker execution",
+      "category": "Endpoint",
+      "hypothesis": "An IIS worker may have created an ASP.NET compilation artifact or spawned a command interpreter. Review temporal proximity and compare with ordinary site compilation.",
+      "attackRefs": [],
+      "queries": [
+        {
+          "id": "starter-iis-1",
+          "title": "IIS worker child processes",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where InitiatingProcessFileName in~ (\"w3wp.exe\") and FileName in~ (\"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"csc.exe\", \"vbc.exe\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An IIS worker may have created an ASP.NET compilation artifact or spawned a command interpreter. Review temporal proximity and compare with ordinary site compilation."
+        },
+        {
+          "id": "starter-iis-2",
+          "title": "IIS worker creates default.aspx compilation DLL",
+          "tables": [
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceFileEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"FileCreated\") and InitiatingProcessFileName in~ (\"w3wp.exe\") and FileName startswith \"App_Web_default.aspx.\" and FileName endswith \".dll\"\n| project Timestamp, DeviceName, ActionType, FileName, FolderPath, SHA1, InitiatingProcessFileName, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An IIS worker may have created an ASP.NET compilation artifact or spawned a command interpreter. Review temporal proximity and compare with ordinary site compilation."
+        }
+      ]
+    },
+    {
+      "id": "native-fileclean",
+      "title": "Recent timestamp manipulation",
+      "category": "Endpoint",
+      "hypothesis": "A process may have changed a file’s timestamps. Review installation, extraction and backup tooling around the recorded change.",
+      "attackRefs": [
+        "T1070.006"
+      ],
+      "queries": [
+        {
+          "id": "starter-fileclean-1",
+          "title": "File timestamp modification",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"FileTimestampModificationEvent\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A process may have changed a file’s timestamps. Review installation, extraction and backup tooling around the recorded change."
+        }
+      ]
+    },
+    {
+      "id": "native-capture",
+      "title": "Input and screen capture signals",
+      "category": "Endpoint",
+      "hypothesis": "Unexpected capture events may expose user input or screen contents. Review remote support, accessibility and automation tools on the host.",
+      "attackRefs": [
+        "T1056.001",
+        "T1113",
+        "T1115"
+      ],
+      "queries": [
+        {
+          "id": "starter-capture-1",
+          "title": "Screen, keyboard and clipboard events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"ScreenshotTaken\", \"GetAsyncKeyStateApiCall\", \"GetClipboardData\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unexpected capture events may expose user input or screen contents. Review remote support, accessibility and automation tools on the host."
+        }
+      ]
+    },
+    {
+      "id": "native-drivers",
+      "title": "Driver and kernel activity",
+      "category": "Endpoint",
+      "hypothesis": "An unfamiliar driver may have loaded, including a driver targeted by protection rules. Review signatures, expected hardware and recent software installs.",
+      "attackRefs": [
+        "T1068",
+        "T1547.006"
+      ],
+      "queries": [
+        {
+          "id": "starter-drivers-1",
+          "title": "Driver loads and vulnerable-driver ASR events",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"DriverLoad\", \"AsrVulnerableSignedDriverAudited\", \"AsrVulnerableSignedDriverBlocked\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An unfamiliar driver may have loaded, including a driver targeted by protection rules. Review signatures, expected hardware and recent software installs."
+        }
+      ]
+    },
+    {
+      "id": "native-valid-accounts",
+      "title": "Risky or unmanaged cloud sign-ins",
+      "category": "Identity",
+      "hypothesis": "A valid cloud account may have been used from a risky or unmanaged context. Compare successful logons against device history, MFA and Conditional Access policy.",
+      "attackRefs": [
+        "T1078",
+        "T1078.004",
+        "T1133"
+      ],
+      "queries": [
+        {
+          "id": "starter-valid-accounts-1",
+          "title": "Successful Entra sign-ins with elevated risk or unmanaged devices",
+          "tables": [
+            "EntraIdSignInEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nEntraIdSignInEvents\n| where Timestamp > ago(7d)\n| where ErrorCode == 0 and (RiskLevelDuringSignIn >= 50 or IsManaged == 0)\n| project Timestamp, AccountUpn, Application, IPAddress, Country, DeviceName, ErrorCode, ConditionalAccessStatus, ReportId, RiskLevelDuringSignIn, IsManaged, AuthenticationRequirement\n| top 200 by Timestamp desc",
+          "guidance": "A valid cloud account may have been used from a risky or unmanaged context. Compare successful logons against device history, MFA and Conditional Access policy."
+        }
+      ]
+    },
+    {
+      "id": "native-account-domain",
+      "title": "New directory and cloud accounts",
+      "category": "Identity",
+      "hypothesis": "A newly created account may provide secondary access. Verify creation against identity lifecycle records and review subsequent group additions and first sign-in.",
+      "attackRefs": [
+        "T1136",
+        "T1136.002",
+        "T1136.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-account-domain-1",
+          "title": "Directory security principal creation",
+          "tables": [
+            "IdentityDirectoryEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nIdentityDirectoryEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"Security Principal created\", \"Device Account Created\")\n| project Timestamp, ActionType, AccountUpn, DeviceName, TargetDeviceName, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A newly created account may provide secondary access. Verify creation against identity lifecycle records and review subsequent group additions and first sign-in."
+        },
+        {
+          "id": "starter-account-domain-2",
+          "title": "Cloud user creation operations",
+          "tables": [
+            "CloudAppEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nCloudAppEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"Add user\", \"Add user.\", \"New-User\", \"New-MailUser\")\n| project Timestamp, ActionType, Application, AccountId, IPAddress, ObjectName, UserAgent, RawEventData, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A newly created account may provide secondary access. Verify creation against identity lifecycle records and review subsequent group additions and first sign-in."
+        }
+      ]
+    },
+    {
+      "id": "native-remote-tools",
+      "title": "Remote access tools on unexpected hosts",
+      "category": "Endpoint",
+      "hypothesis": "Unapproved remote access tooling may provide persistent interactive access. Compare tool inventory and remote connections with approved remote support activity.",
+      "attackRefs": [
+        "T1219",
+        "T1219.001",
+        "T1219.002"
+      ],
+      "queries": [
+        {
+          "id": "starter-remote-tools-1",
+          "title": "Remote access tools and IDE tunnel arguments",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"anydesk.exe\", \"teamviewer.exe\", \"rustdesk.exe\", \"screenconnect.clientservice.exe\", \"tailscale.exe\") or (FileName in~ (\"code.exe\", \"code\", \"code-tunnel.exe\", \"code-tunnel\") and (ProcessCommandLine contains \"tunnel\"))\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unapproved remote access tooling may provide persistent interactive access. Compare tool inventory and remote connections with approved remote support activity."
+        },
+        {
+          "id": "starter-remote-tools-2",
+          "title": "External connections by remote administration tools",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d)\n| where RemoteIPType == \"Public\" and InitiatingProcessFileName in~ (\"anydesk.exe\", \"teamviewer.exe\", \"rustdesk.exe\", \"screenconnect.clientservice.exe\", \"code-tunnel.exe\")\n| project Timestamp, DeviceName, ActionType, RemoteIP, RemoteUrl, RemotePort, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Unapproved remote access tooling may provide persistent interactive access. Compare tool inventory and remote connections with approved remote support activity."
+        }
+      ]
+    },
+    {
+      "id": "native-web-protocol",
+      "title": "Web traffic from unusual utility processes",
+      "category": "Network",
+      "hypothesis": "HTTP or HTTPS from a scripting host or system utility may indicate web-based control or transfer. Compare destination prevalence, proxy context and process lineage.",
+      "attackRefs": [
+        "T1071",
+        "T1071.001",
+        "T1102"
+      ],
+      "queries": [
+        {
+          "id": "starter-web-protocol-1",
+          "title": "Public web ports from script and system utilities",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d)\n| where RemoteIPType == \"Public\" and RemotePort in (80, 443, 8080, 8443) and InitiatingProcessFileName in~ (\"wscript.exe\", \"cscript.exe\", \"mshta.exe\", \"rundll32.exe\", \"powershell.exe\", \"pwsh.exe\", \"curl.exe\", \"curl\", \"wget\")\n| project Timestamp, DeviceName, ActionType, RemoteIP, RemoteUrl, RemotePort, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "HTTP or HTTPS from a scripting host or system utility may indicate web-based control or transfer. Compare destination prevalence, proxy context and process lineage."
+        }
+      ]
+    },
+    {
+      "id": "native-service-discovery",
+      "title": "Port fan-out from a single process",
+      "category": "Network",
+      "hypothesis": "A workstation or service process may be probing many destination ports or hosts. Compare with approved vulnerability scanners and routine network management.",
+      "attackRefs": [
+        "T1046"
+      ],
+      "queries": [
+        {
+          "id": "starter-service-discovery-1",
+          "title": "Connections with many target ports or hosts",
+          "tables": [
+            "DeviceNetworkEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceNetworkEvents\n| where Timestamp > ago(7d) and isnotempty(RemoteIP) and RemotePort > 0\n| where ActionType in (\"ConnectionSuccess\", \"ConnectionFailed\", \"ConnectionAttempt\")\n| summarize Connections=count(), Ports=dcount(RemotePort), Hosts=dcount(RemoteIP), PortSample=make_set(RemotePort, 15), HostSample=make_set(RemoteIP, 15) by DeviceName, InitiatingProcessFileName, Window=bin(Timestamp, 10m)\n| where Ports >= 20 or Hosts >= 30\n| top 200 by Connections desc",
+          "guidance": "A workstation or service process may be probing many destination ports or hosts. Compare with approved vulnerability scanners and routine network management."
+        }
+      ]
+    },
+    {
+      "id": "native-defense-controls",
+      "title": "Defense impairment and firewall changes",
+      "category": "Endpoint",
+      "hypothesis": "Audit configuration, endpoint protection or firewall policy may have been weakened. Review command lineage, security events and approved changes.",
+      "attackRefs": [
+        "T1685",
+        "T1685.001",
+        "T1685.005",
+        "T1686",
+        "T1686.003"
+      ],
+      "queries": [
+        {
+          "id": "starter-defense-controls-1",
+          "title": "Audit, logging and firewall changes",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"TamperingAttempt\", \"SecurityLogCleared\", \"AuditPolicyModification\", \"FirewallServiceStopped\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Audit configuration, endpoint protection or firewall policy may have been weakened. Review command lineage, security events and approved changes."
+        },
+        {
+          "id": "starter-defense-controls-2",
+          "title": "Audit and firewall management tooling",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where (FileName in~ (\"wevtutil.exe\", \"auditpol.exe\", \"netsh.exe\", \"sc.exe\") and (ProcessCommandLine contains \"clear-log\" or ProcessCommandLine contains \" cl \" or ProcessCommandLine contains \" /clear\" or ProcessCommandLine contains \" advfirewall \" or ProcessCommandLine contains \" stop \" or ProcessCommandLine contains \" /set \")) or (ProcessCommandLine contains \"Set-NetFirewallProfile\" or ProcessCommandLine contains \"Disable-NetFirewallRule\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Audit configuration, endpoint protection or firewall policy may have been weakened. Review command lineage, security events and approved changes."
+        }
+      ]
+    },
+    {
+      "id": "native-linux-audit",
+      "title": "Unix logging and service interruptions",
+      "category": "Endpoint",
+      "hypothesis": "A process may have stopped a critical service or altered local logs. Verify host role, maintenance window and the event coverage of the Unix sensor.",
+      "attackRefs": [
+        "T1685.004",
+        "T1685.006",
+        "T1489"
+      ],
+      "queries": [
+        {
+          "id": "starter-linux-audit-1",
+          "title": "Service stop and audit configuration activity",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where (FileName in~ (\"systemctl\", \"service\", \"launchctl\", \"auditctl\") and (ProcessCommandLine contains \"stop\" or ProcessCommandLine contains \"disable\" or ProcessCommandLine contains \"unload\" or ProcessCommandLine contains \"auditd\" or ProcessCommandLine contains \"journald\")) or (FileName in~ (\"rm\", \"truncate\", \"shred\") and (ProcessCommandLine contains \"/var/log/\" or ProcessCommandLine contains \"/var/audit/\"))\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A process may have stopped a critical service or altered local logs. Verify host role, maintenance window and the event coverage of the Unix sensor."
+        }
+      ]
+    },
+    {
+      "id": "native-safe-mode",
+      "title": "Safe Mode configuration and protection signals",
+      "category": "Endpoint",
+      "hypothesis": "Boot configuration changes may prepare a host to restart in Safe Mode with fewer protections. Review maintenance approvals and reboot timing.",
+      "attackRefs": [
+        "T1688"
+      ],
+      "queries": [
+        {
+          "id": "starter-safe-mode-1",
+          "title": "Safe Mode ASR signals",
+          "tables": [
+            "DeviceEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceEvents\n| where Timestamp > ago(7d)\n| where ActionType in~ (\"AsrSafeModeRebootAudited\", \"AsrSafeModeRebootBlocked\")\n| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Boot configuration changes may prepare a host to restart in Safe Mode with fewer protections. Review maintenance approvals and reboot timing."
+        },
+        {
+          "id": "starter-safe-mode-2",
+          "title": "Boot configuration references Safe Mode",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"bcdedit.exe\") and (ProcessCommandLine contains \"safeboot\")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "Boot configuration changes may prepare a host to restart in Safe Mode with fewer protections. Review maintenance approvals and reboot timing."
+        }
+      ]
+    },
+    {
+      "id": "native-interpreters",
+      "title": "Script execution from an unexpected path or parent",
+      "category": "Endpoint",
+      "hypothesis": "A user-facing application or service may have launched a script runtime from an unusual context. Compare process arguments and file provenance with known developer or administrative activity.",
+      "attackRefs": [
+        "T1059",
+        "T1059.002",
+        "T1059.005",
+        "T1059.006",
+        "T1059.007",
+        "T1059.010",
+        "T1059.011"
+      ],
+      "queries": [
+        {
+          "id": "starter-interpreters-1",
+          "title": "Interpreter with browser, Office or writable-path context",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"osascript\", \"wscript.exe\", \"cscript.exe\", \"python.exe\", \"python3\", \"node.exe\", \"node\", \"autohotkey.exe\", \"autoit3.exe\", \"lua.exe\", \"lua\") and (InitiatingProcessFileName in~ (\"winword.exe\", \"excel.exe\", \"outlook.exe\", \"chrome.exe\", \"msedge.exe\", \"w3wp.exe\") or (ProcessCommandLine contains \"\\\\Downloads\\\\\" or ProcessCommandLine contains \"\\\\AppData\\\\\" or ProcessCommandLine contains \"\\\\Temp\\\\\" or ProcessCommandLine contains \"/tmp/\" or ProcessCommandLine contains \"/Downloads/\"))\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A user-facing application or service may have launched a script runtime from an unusual context. Compare process arguments and file provenance with known developer or administrative activity."
+        }
+      ]
+    },
+    {
+      "id": "native-container-cli",
+      "title": "Container administration commands",
+      "category": "Endpoint",
+      "hypothesis": "A container administration client may have executed commands or attached to a workload unexpectedly. Compare the host, user, parent process and change window with known deployments.",
+      "attackRefs": [
+        "T1059.013",
+        "T1609"
+      ],
+      "queries": [
+        {
+          "id": "starter-container-cli-1",
+          "title": "Container clients with workload execution arguments",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"docker\", \"docker.exe\", \"kubectl\", \"kubectl.exe\", \"ctr\", \"crictl\", \"podman\") and (ProcessCommandLine contains \" exec \" or ProcessCommandLine contains \" attach \" or ProcessCommandLine contains \" run \" or ProcessCommandLine contains \" debug \")\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "A container administration client may have executed commands or attached to a workload unexpectedly. Compare the host, user, parent process and change window with known deployments."
+        }
+      ]
+    },
+    {
+      "id": "native-cloud-audit",
+      "title": "Cloud logging and audit configuration changes",
+      "category": "Cloud & SaaS",
+      "hypothesis": "An audit policy or cloud log configuration may have changed unexpectedly. Confirm which service produced the event, the initiating account and expected change tickets.",
+      "attackRefs": [
+        "T1685.002"
+      ],
+      "queries": [
+        {
+          "id": "starter-cloud-audit-1",
+          "title": "Cloud events mentioning audit or logging configuration",
+          "tables": [
+            "CloudAppEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nCloudAppEvents\n| where Timestamp > ago(7d)\n| where (ActionType contains \"Audit\" or ActionType contains \"Diagnostic\" or ActionType contains \"Logging\") and (ActionType contains \"Disable\" or ActionType contains \"Delete\" or ActionType contains \"Set-\" or ActionType contains \"Update\" or ActionType contains \"Remove\" or ActionType contains \"Stop\")\n| project Timestamp, ActionType, Application, AccountId, IPAddress, ObjectName, UserAgent, RawEventData, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An audit policy or cloud log configuration may have changed unexpectedly. Confirm which service produced the event, the initiating account and expected change tickets."
+        }
+      ]
+    },
+    {
+      "id": "native-local-storage",
+      "title": "Local file and storage enumeration",
+      "category": "Endpoint",
+      "hypothesis": "An actor may have enumerated drives or directories before selecting data to collect. Compare burst activity and command context with known inventory jobs.",
+      "attackRefs": [
+        "T1083",
+        "T1680"
+      ],
+      "queries": [
+        {
+          "id": "starter-local-storage-1",
+          "title": "Storage listing and filesystem enumeration tooling",
+          "tables": [
+            "DeviceProcessEvents"
+          ],
+          "kind": "direct",
+          "kql": "// Defender Boys sample query. This query does not cover this hypothesis\nDeviceProcessEvents\n| where Timestamp > ago(7d)\n| where FileName in~ (\"lsblk\", \"blkid\", \"find\", \"fdisk\", \"mountvol.exe\", \"fsutil.exe\", \"diskpart.exe\", \"tree.com\") or (FileName in~ (\"powershell.exe\", \"pwsh.exe\") and (ProcessCommandLine contains \"Get-PSDrive\" or ProcessCommandLine contains \"Get-Volume\" or ProcessCommandLine contains \"Get-ChildItem\"))\n| project Timestamp, DeviceName, AccountName, FileName, FolderPath, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, ReportId\n| top 200 by Timestamp desc",
+          "guidance": "An actor may have enumerated drives or directories before selecting data to collect. Compare burst activity and command context with known inventory jobs."
+        }
+      ]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "id": "native-vuln-nemesiis",
+      "title": "NemesIIS",
+      "category": "IIS / ASP.NET",
+      "cve": "CVE-2026-142748",
+      "attackRefs": [
+        "T1190",
+        "T1059.001",
+        "T1059.003"
+      ],
+      "priority": "High",
+      "hypothesis": "An IIS worker may have launched a shell after ASP.NET compilation or after using an already available page. Check whether process lineage, generated files and follow-on activity support a NemesIIS investigation.",
+      "queries": [
+        {
+          "id": "nemes-strict",
+          "title": "Strict IIS compilation and shell chain",
+          "tables": [
+            "DeviceProcessEvents",
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "guidance": "Requires FileCreated for App_Web_default.aspx.*.dll under Temporary ASP.NET Files, tied to vbc.exe and the same IIS worker as the shell. Review command lines and descendants. Compare with approved application behavior.",
+          "kql": "// Defender Boys - NemesIIS (CVE-2026-142748)\n// Defender XDR hunt for IIS compilation followed by shell execution.\n// Observed behavior: https://www.esentire.com/security-advisories/nemesiis-exploited-following-disclosure-cve-2026-142748\n// Campaign observations: https://www.bitdefender.com/en-us/blog/businessinsights/technical-advisory-nemesiis-rce-in-iis-and-aspnet-framework-cve-2026-142748\nlet Lookback = 7d;\nlet CompilerWindow = 30s;\nlet DescendantWindow = 5m;\nlet RequireCompiler = false;\nlet RequireCompiledDll = true;\nlet IisChildren = materialize(\n    DeviceProcessEvents\n    | where Timestamp >= ago(Lookback)\n    | where ActionType == \"ProcessCreated\"\n    | where InitiatingProcessFileName =~ \"w3wp.exe\"\n    | where FileName in~ (\"vbc.exe\", \"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"sqlps.exe\")\n    | project Timestamp, DeviceId, DeviceName, ReportId, FileName,\n              ProcessId, ProcessCreationTime, ProcessUniqueId, ProcessCommandLine,\n              InitiatingProcessFileName, AccountName,\n              IisWorkerKey = InitiatingProcessUniqueId\n);\nlet Shells = materialize(\n    IisChildren\n    | where FileName !~ \"vbc.exe\"\n);\nlet CompilerEvidence =\n    Shells\n    | where isnotempty(IisWorkerKey)\n    | project DeviceId, IisWorkerKey, RootTime = Timestamp, RootReportId = ReportId\n    | join kind=inner (\n        IisChildren\n        | where FileName =~ \"vbc.exe\" and isnotempty(IisWorkerKey)\n        | project DeviceId, IisWorkerKey, CompilerTime = Timestamp,\n                  CompilerKey = ProcessUniqueId, CompilerCommandLine = ProcessCommandLine\n    ) on DeviceId, IisWorkerKey\n    | where RootTime between (CompilerTime .. (CompilerTime + CompilerWindow))\n    | join kind=leftouter (\n        DeviceFileEvents\n            | where Timestamp >= ago(Lookback)\n            | where ActionType == \"FileCreated\"\n            | where InitiatingProcessFileName =~ \"vbc.exe\"\n            | where isnotempty(InitiatingProcessUniqueId)\n            | where FileName startswith \"App_Web_default.aspx.\" and FileName endswith \".dll\"\n            | where FolderPath contains @\"\\Temporary ASP.NET Files\"\n            | project DeviceId, CompilerKey = InitiatingProcessUniqueId,\n                    ArtifactTime = Timestamp, GeneratedFile = FileName,\n                    GeneratedFolder = FolderPath\n    ) on DeviceId, CompilerKey\n    | extend HasCompiledDll = isnotnull(ArtifactTime)\n        and (ArtifactTime between (CompilerTime .. RootTime))\n    | extend Delay = RootTime - CompilerTime\n    | extend EvidenceRank = iff(HasCompiledDll, Delay, Delay + CompilerWindow + 1s)\n    | summarize arg_min(EvidenceRank, CompilerTime, CompilerCommandLine, Delay,\n                        HasCompiledDll, ArtifactTime, GeneratedFile, GeneratedFolder)\n        by DeviceId, RootTime, RootReportId\n    | extend ArtifactTime = iff(HasCompiledDll, ArtifactTime, datetime(null)),\n             GeneratedFile = iff(HasCompiledDll, GeneratedFile, \"\"),\n             GeneratedFolder = iff(HasCompiledDll, GeneratedFolder, \"\");\nlet Roots = materialize(\n    Shells\n    | extend RootTime = Timestamp, RootReportId = ReportId\n    | join kind=leftouter CompilerEvidence on DeviceId, RootTime, RootReportId\n    | extend HasCompiledDll = coalesce(HasCompiledDll, false)\n    | where not(RequireCompiler) or isnotnull(CompilerTime)\n    | where not(RequireCompiledDll) or HasCompiledDll\n    | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n              Shell = FileName, ProcessId, ProcessCreationTime, ProcessCommandLine,\n              ParentProcess = InitiatingProcessFileName, AccountName,\n              CompilerTime, CompilerCommandLine, Delay, HasCompiledDll,\n              ArtifactTime, GeneratedFile, GeneratedFolder, IisWorkerKey\n);\nlet GetChildren = (\n    Parents:(DeviceId:string, ParentPid:long, ParentStart:datetime,\n             RootTime:datetime, RootReportId:long)\n) {\n    Parents\n    | where ParentPid > 0 and isnotnull(ParentStart)\n    | join kind=inner (\n        DeviceProcessEvents\n        | where Timestamp >= ago(Lookback) and ActionType == \"ProcessCreated\"\n        | project Timestamp, DeviceId, DeviceName, ReportId,\n                  Process = FileName, ProcessId, ProcessCreationTime, ProcessCommandLine,\n                  AccountName, ParentProcess = InitiatingProcessFileName,\n                  ParentPid = InitiatingProcessId, ParentStart = InitiatingProcessCreationTime\n    ) on DeviceId, ParentPid, ParentStart\n    | where Timestamp between (RootTime .. (RootTime + DescendantWindow))\n    | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n              Process, ProcessId, ProcessCreationTime, ProcessCommandLine,\n              ParentProcess, AccountName\n};\nlet Children = materialize(\n    Roots\n    | project DeviceId, ParentPid = ProcessId, ParentStart = ProcessCreationTime,\n              RootTime, RootReportId\n    | invoke GetChildren()\n);\nlet Grandchildren =\n    Children\n    | project DeviceId, ParentPid = ProcessId, ParentStart = ProcessCreationTime,\n              RootTime, RootReportId\n    | invoke GetChildren();\nunion\n    (Roots | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n                     Depth = 0, Process = Shell, ProcessId, ParentProcess,\n                     AccountName, ProcessCommandLine),\n    (Children | extend Depth = 1),\n    (Grandchildren | extend Depth = 2)\n| join kind=inner (\n    Roots\n    | project DeviceId, RootTime, RootReportId, Shell, CompilerTime, CompilerCommandLine,\n              Delay, HasCompiledDll, ArtifactTime, GeneratedFile, GeneratedFolder, IisWorkerKey\n) on DeviceId, RootTime, RootReportId\n| project Timestamp, DeviceName, Depth, ParentProcess, Process, ProcessId,\n          AccountName, ProcessCommandLine, Shell, RootTime, CompilerTime,\n          CompilerCommandLine, Delay, HasCompiledDll, ArtifactTime,\n          GeneratedFile, GeneratedFolder, IisWorkerKey, DeviceId, ReportId, RootReportId\n| order by RootTime desc, RootReportId asc, Timestamp asc, Depth asc"
+        },
+        {
+          "id": "nemes-decoded",
+          "title": "Strict chain with PowerShell decoding",
+          "tables": [
+            "DeviceProcessEvents",
+            "DeviceFileEvents"
+          ],
+          "kind": "direct",
+          "guidance": "Uses the strict DLL requirement and the supplied DecodeDBBase64 enrichment. Review the decoded output as evidence. A row can include more than one candidate.",
+          "kql": "let DecodeDBBase64 = (T:(*)) {\n    let EncodedCommandPattern =\n        @\"(?i)(?:^|[\\s(])\"\"?-(?:encodedcommand|encoded|enc|ec|e)\"\"?\\s+[\"\"']?([a-z0-9+/]+={0,2})(?:[\"\"'\\s)&|<>]|$)\";\n    T\n    | extend DecodeCommandLine = tostring(column_ifexists(\"ProcessCommandLine\", \"\"))\n    | extend FlaggedBase64 = extract(EncodedCommandPattern, 1, DecodeCommandLine),\n             Base64Tokens = extract_all(@\"([A-Za-z0-9+/=]{32,})\", DecodeCommandLine)\n    | extend FlaggedCandidate = pack_array(FlaggedBase64)\n    | extend DecodeCandidates = array_concat(\n        FlaggedCandidate,\n        set_difference(coalesce(Base64Tokens, dynamic([])), FlaggedCandidate))\n    | mv-apply with_itemindex=CandidateIndex Candidate=DecodeCandidates to typeof(string) on (\n        where isnotempty(Candidate)\n            and strlen(Candidate) % 4 == 0\n            and Candidate matches regex @\"^[A-Za-z0-9+/]+={0,2}$\"\n        | extend DecodeBytes = base64_decode_toarray(Candidate)\n        | extend DecodeByteCount = array_length(DecodeBytes)\n        | where DecodeByteCount >= 2 and DecodeByteCount % 2 == 0\n        | mv-apply with_itemindex=ByteIndex ByteValue=DecodeBytes to typeof(long) on (\n            sort by ByteIndex asc\n            | extend CodeUnit = ByteValue + 256 * next(ByteValue, 1, 0)\n            | where ByteIndex % 2 == 0\n            | extend PreviousUnit = prev(CodeUnit, 1, 0), NextUnit = next(CodeUnit, 1, 0)\n            | extend IsHighSurrogate = CodeUnit between (55296 .. 56319),\n                     IsLowSurrogate = CodeUnit between (56320 .. 57343)\n            | where CodeUnit != 0\n                and not(IsLowSurrogate and (PreviousUnit between (55296 .. 56319)))\n            | extend CodePoint = case(\n                IsHighSurrogate and (NextUnit between (56320 .. 57343)),\n                    65536 + (CodeUnit - 55296) * 1024 + (NextUnit - 56320),\n                IsHighSurrogate or IsLowSurrogate, 65533,\n                CodeUnit)\n            | summarize CodePoints = make_list(CodePoint),\n                        AsciiUnits = countif(CodeUnit in (9, 10, 13) or CodeUnit between (32 .. 126))\n            | project DecodedText = unicode_codepoints_to_string(CodePoints), AsciiUnits\n        )\n        | where CandidateIndex == 0\n            or (AsciiUnits >= 8 and AsciiUnits * 20 >= DecodeByteCount * 7)\n        | summarize DecodeMatches = make_list(bag_pack(\n            \"EncodedCommand\", Candidate,\n            \"DecodedCommand\", DecodedText,\n            \"Base64Source\", iff(CandidateIndex == 0, \"EncodedCommand switch\", \"Standalone candidate\")))\n    )\n    | extend DecodeMatches = iff(array_length(DecodeMatches) == 0, dynamic([{}]), DecodeMatches)\n    | mv-expand DecodeMatches\n    | extend EncodedCommand = tostring(DecodeMatches.EncodedCommand),\n             DecodedCommand = tostring(DecodeMatches.DecodedCommand),\n             Base64Source = tostring(DecodeMatches.Base64Source)\n    | project-away DecodeCommandLine, FlaggedBase64, Base64Tokens, FlaggedCandidate, DecodeCandidates*, DecodeMatches\n};\n// Defender Boys - NemesIIS (CVE-2026-142748)\n// Defender XDR hunt for IIS compilation followed by shell execution.\n// Observed behavior: https://www.esentire.com/security-advisories/nemesiis-exploited-following-disclosure-cve-2026-142748\n// Campaign observations: https://www.bitdefender.com/en-us/blog/businessinsights/technical-advisory-nemesiis-rce-in-iis-and-aspnet-framework-cve-2026-142748\nlet Lookback = 7d;\nlet CompilerWindow = 30s;\nlet DescendantWindow = 5m;\nlet RequireCompiler = false;\nlet RequireCompiledDll = true;\nlet IisChildren = materialize(\n    DeviceProcessEvents\n    | where Timestamp >= ago(Lookback)\n    | where ActionType == \"ProcessCreated\"\n    | where InitiatingProcessFileName =~ \"w3wp.exe\"\n    | where FileName in~ (\"vbc.exe\", \"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"sqlps.exe\")\n    | project Timestamp, DeviceId, DeviceName, ReportId, FileName,\n              ProcessId, ProcessCreationTime, ProcessUniqueId, ProcessCommandLine,\n              InitiatingProcessFileName, AccountName,\n              IisWorkerKey = InitiatingProcessUniqueId\n);\nlet Shells = materialize(\n    IisChildren\n    | where FileName !~ \"vbc.exe\"\n);\nlet CompilerEvidence =\n    Shells\n    | where isnotempty(IisWorkerKey)\n    | project DeviceId, IisWorkerKey, RootTime = Timestamp, RootReportId = ReportId\n    | join kind=inner (\n        IisChildren\n        | where FileName =~ \"vbc.exe\" and isnotempty(IisWorkerKey)\n        | project DeviceId, IisWorkerKey, CompilerTime = Timestamp,\n                  CompilerKey = ProcessUniqueId, CompilerCommandLine = ProcessCommandLine\n    ) on DeviceId, IisWorkerKey\n    | where RootTime between (CompilerTime .. (CompilerTime + CompilerWindow))\n    | join kind=leftouter (\n        DeviceFileEvents\n            | where Timestamp >= ago(Lookback)\n            | where ActionType == \"FileCreated\"\n            | where InitiatingProcessFileName =~ \"vbc.exe\"\n            | where isnotempty(InitiatingProcessUniqueId)\n            | where FileName startswith \"App_Web_default.aspx.\" and FileName endswith \".dll\"\n            | where FolderPath contains @\"\\Temporary ASP.NET Files\"\n            | project DeviceId, CompilerKey = InitiatingProcessUniqueId,\n                    ArtifactTime = Timestamp, GeneratedFile = FileName,\n                    GeneratedFolder = FolderPath\n    ) on DeviceId, CompilerKey\n    | extend HasCompiledDll = isnotnull(ArtifactTime)\n        and (ArtifactTime between (CompilerTime .. RootTime))\n    | extend Delay = RootTime - CompilerTime\n    | extend EvidenceRank = iff(HasCompiledDll, Delay, Delay + CompilerWindow + 1s)\n    | summarize arg_min(EvidenceRank, CompilerTime, CompilerCommandLine, Delay,\n                        HasCompiledDll, ArtifactTime, GeneratedFile, GeneratedFolder)\n        by DeviceId, RootTime, RootReportId\n    | extend ArtifactTime = iff(HasCompiledDll, ArtifactTime, datetime(null)),\n             GeneratedFile = iff(HasCompiledDll, GeneratedFile, \"\"),\n             GeneratedFolder = iff(HasCompiledDll, GeneratedFolder, \"\");\nlet Roots = materialize(\n    Shells\n    | extend RootTime = Timestamp, RootReportId = ReportId\n    | join kind=leftouter CompilerEvidence on DeviceId, RootTime, RootReportId\n    | extend HasCompiledDll = coalesce(HasCompiledDll, false)\n    | where not(RequireCompiler) or isnotnull(CompilerTime)\n    | where not(RequireCompiledDll) or HasCompiledDll\n    | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n              Shell = FileName, ProcessId, ProcessCreationTime, ProcessCommandLine,\n              ParentProcess = InitiatingProcessFileName, AccountName,\n              CompilerTime, CompilerCommandLine, Delay, HasCompiledDll,\n              ArtifactTime, GeneratedFile, GeneratedFolder, IisWorkerKey\n);\nlet GetChildren = (\n    Parents:(DeviceId:string, ParentPid:long, ParentStart:datetime,\n             RootTime:datetime, RootReportId:long)\n) {\n    Parents\n    | where ParentPid > 0 and isnotnull(ParentStart)\n    | join kind=inner (\n        DeviceProcessEvents\n        | where Timestamp >= ago(Lookback) and ActionType == \"ProcessCreated\"\n        | project Timestamp, DeviceId, DeviceName, ReportId,\n                  Process = FileName, ProcessId, ProcessCreationTime, ProcessCommandLine,\n                  AccountName, ParentProcess = InitiatingProcessFileName,\n                  ParentPid = InitiatingProcessId, ParentStart = InitiatingProcessCreationTime\n    ) on DeviceId, ParentPid, ParentStart\n    | where Timestamp between (RootTime .. (RootTime + DescendantWindow))\n    | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n              Process, ProcessId, ProcessCreationTime, ProcessCommandLine,\n              ParentProcess, AccountName\n};\nlet Children = materialize(\n    Roots\n    | project DeviceId, ParentPid = ProcessId, ParentStart = ProcessCreationTime,\n              RootTime, RootReportId\n    | invoke GetChildren()\n);\nlet Grandchildren =\n    Children\n    | project DeviceId, ParentPid = ProcessId, ParentStart = ProcessCreationTime,\n              RootTime, RootReportId\n    | invoke GetChildren();\nunion\n    (Roots | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n                     Depth = 0, Process = Shell, ProcessId, ParentProcess,\n                     AccountName, ProcessCommandLine),\n    (Children | extend Depth = 1),\n    (Grandchildren | extend Depth = 2)\n| join kind=inner (\n    Roots\n    | project DeviceId, RootTime, RootReportId, Shell, CompilerTime, CompilerCommandLine,\n              Delay, HasCompiledDll, ArtifactTime, GeneratedFile, GeneratedFolder, IisWorkerKey\n) on DeviceId, RootTime, RootReportId\n| project Timestamp, DeviceName, Depth, ParentProcess, Process, ProcessId,\n          AccountName, ProcessCommandLine, Shell, RootTime, CompilerTime,\n          CompilerCommandLine, Delay, HasCompiledDll, ArtifactTime,\n          GeneratedFile, GeneratedFolder, IisWorkerKey, DeviceId, ReportId, RootReportId\n| order by RootTime desc, RootReportId asc, Timestamp asc, Depth asc\n| invoke DecodeDBBase64()"
+        },
+        {
+          "id": "nemes-shell-pivot",
+          "title": "IIS shell chain with optional DLL evidence",
+          "tables": [
+            "DeviceProcessEvents",
+            "DeviceFileEvents"
+          ],
+          "kind": "pivot",
+          "guidance": "Use when a fresh compiler or default.aspx DLL event is absent. This keeps the strict artifact check as enrichment and returns suspicious IIS shell activity regardless. Review expected application behavior before attributing a hit.",
+          "kql": "// Defender Boys - NemesIIS (CVE-2026-142748)\n// Defender XDR hunt for IIS compilation followed by shell execution.\n// Observed behavior: https://www.esentire.com/security-advisories/nemesiis-exploited-following-disclosure-cve-2026-142748\n// Campaign observations: https://www.bitdefender.com/en-us/blog/businessinsights/technical-advisory-nemesiis-rce-in-iis-and-aspnet-framework-cve-2026-142748\nlet Lookback = 7d;\nlet CompilerWindow = 30s;\nlet DescendantWindow = 5m;\nlet RequireCompiler = false;\nlet RequireCompiledDll = false;\nlet IisChildren = materialize(\n    DeviceProcessEvents\n    | where Timestamp >= ago(Lookback)\n    | where ActionType == \"ProcessCreated\"\n    | where InitiatingProcessFileName =~ \"w3wp.exe\"\n    | where FileName in~ (\"vbc.exe\", \"cmd.exe\", \"powershell.exe\", \"pwsh.exe\", \"sqlps.exe\")\n    | project Timestamp, DeviceId, DeviceName, ReportId, FileName,\n              ProcessId, ProcessCreationTime, ProcessUniqueId, ProcessCommandLine,\n              InitiatingProcessFileName, AccountName,\n              IisWorkerKey = InitiatingProcessUniqueId\n);\nlet Shells = materialize(\n    IisChildren\n    | where FileName !~ \"vbc.exe\"\n);\nlet CompilerEvidence =\n    Shells\n    | where isnotempty(IisWorkerKey)\n    | project DeviceId, IisWorkerKey, RootTime = Timestamp, RootReportId = ReportId\n    | join kind=inner (\n        IisChildren\n        | where FileName =~ \"vbc.exe\" and isnotempty(IisWorkerKey)\n        | project DeviceId, IisWorkerKey, CompilerTime = Timestamp,\n                  CompilerKey = ProcessUniqueId, CompilerCommandLine = ProcessCommandLine\n    ) on DeviceId, IisWorkerKey\n    | where RootTime between (CompilerTime .. (CompilerTime + CompilerWindow))\n    | join kind=leftouter (\n        DeviceFileEvents\n            | where Timestamp >= ago(Lookback)\n            | where ActionType == \"FileCreated\"\n            | where InitiatingProcessFileName =~ \"vbc.exe\"\n            | where isnotempty(InitiatingProcessUniqueId)\n            | where FileName startswith \"App_Web_default.aspx.\" and FileName endswith \".dll\"\n            | where FolderPath contains @\"\\Temporary ASP.NET Files\"\n            | project DeviceId, CompilerKey = InitiatingProcessUniqueId,\n                    ArtifactTime = Timestamp, GeneratedFile = FileName,\n                    GeneratedFolder = FolderPath\n    ) on DeviceId, CompilerKey\n    | extend HasCompiledDll = isnotnull(ArtifactTime)\n        and (ArtifactTime between (CompilerTime .. RootTime))\n    | extend Delay = RootTime - CompilerTime\n    | extend EvidenceRank = iff(HasCompiledDll, Delay, Delay + CompilerWindow + 1s)\n    | summarize arg_min(EvidenceRank, CompilerTime, CompilerCommandLine, Delay,\n                        HasCompiledDll, ArtifactTime, GeneratedFile, GeneratedFolder)\n        by DeviceId, RootTime, RootReportId\n    | extend ArtifactTime = iff(HasCompiledDll, ArtifactTime, datetime(null)),\n             GeneratedFile = iff(HasCompiledDll, GeneratedFile, \"\"),\n             GeneratedFolder = iff(HasCompiledDll, GeneratedFolder, \"\");\nlet Roots = materialize(\n    Shells\n    | extend RootTime = Timestamp, RootReportId = ReportId\n    | join kind=leftouter CompilerEvidence on DeviceId, RootTime, RootReportId\n    | extend HasCompiledDll = coalesce(HasCompiledDll, false)\n    | where not(RequireCompiler) or isnotnull(CompilerTime)\n    | where not(RequireCompiledDll) or HasCompiledDll\n    | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n              Shell = FileName, ProcessId, ProcessCreationTime, ProcessCommandLine,\n              ParentProcess = InitiatingProcessFileName, AccountName,\n              CompilerTime, CompilerCommandLine, Delay, HasCompiledDll,\n              ArtifactTime, GeneratedFile, GeneratedFolder, IisWorkerKey\n);\nlet GetChildren = (\n    Parents:(DeviceId:string, ParentPid:long, ParentStart:datetime,\n             RootTime:datetime, RootReportId:long)\n) {\n    Parents\n    | where ParentPid > 0 and isnotnull(ParentStart)\n    | join kind=inner (\n        DeviceProcessEvents\n        | where Timestamp >= ago(Lookback) and ActionType == \"ProcessCreated\"\n        | project Timestamp, DeviceId, DeviceName, ReportId,\n                  Process = FileName, ProcessId, ProcessCreationTime, ProcessCommandLine,\n                  AccountName, ParentProcess = InitiatingProcessFileName,\n                  ParentPid = InitiatingProcessId, ParentStart = InitiatingProcessCreationTime\n    ) on DeviceId, ParentPid, ParentStart\n    | where Timestamp between (RootTime .. (RootTime + DescendantWindow))\n    | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n              Process, ProcessId, ProcessCreationTime, ProcessCommandLine,\n              ParentProcess, AccountName\n};\nlet Children = materialize(\n    Roots\n    | project DeviceId, ParentPid = ProcessId, ParentStart = ProcessCreationTime,\n              RootTime, RootReportId\n    | invoke GetChildren()\n);\nlet Grandchildren =\n    Children\n    | project DeviceId, ParentPid = ProcessId, ParentStart = ProcessCreationTime,\n              RootTime, RootReportId\n    | invoke GetChildren();\nunion\n    (Roots | project Timestamp, DeviceId, DeviceName, ReportId, RootTime, RootReportId,\n                     Depth = 0, Process = Shell, ProcessId, ParentProcess,\n                     AccountName, ProcessCommandLine),\n    (Children | extend Depth = 1),\n    (Grandchildren | extend Depth = 2)\n| join kind=inner (\n    Roots\n    | project DeviceId, RootTime, RootReportId, Shell, CompilerTime, CompilerCommandLine,\n              Delay, HasCompiledDll, ArtifactTime, GeneratedFile, GeneratedFolder, IisWorkerKey\n) on DeviceId, RootTime, RootReportId\n| project Timestamp, DeviceName, Depth, ParentProcess, Process, ProcessId,\n          AccountName, ProcessCommandLine, Shell, RootTime, CompilerTime,\n          CompilerCommandLine, Delay, HasCompiledDll, ArtifactTime,\n          GeneratedFile, GeneratedFolder, IisWorkerKey, DeviceId, ReportId, RootReportId\n| order by RootTime desc, RootReportId asc, Timestamp asc, Depth asc"
+        },
+        {
+          "id": "nemes-attempt",
+          "title": "Generated ASP.NET VB source without a shell requirement",
+          "tables": [
+            "DeviceFileEvents"
+          ],
+          "kind": "pivot",
+          "guidance": "Triages App_Web_*.vb creation, including leads where a shell never appeared. Normal ASP.NET compilation can produce these files. Corroborate with Defender prevention alerts or other evidence on the same host and time.",
+          "kql": "// Triage generated ASP.NET VB source observed on IIS hosts.\nlet Lookback = 7d;\nDeviceFileEvents\n| where Timestamp >= ago(Lookback)\n| where ActionType == \"FileCreated\"\n| where InitiatingProcessFileName in~ (\"w3wp.exe\", \"vbc.exe\")\n| where FileName startswith \"App_Web_\" and FileName endswith \".vb\"\n| where FolderPath contains @\"\\Temporary ASP.NET Files\"\n| project Timestamp, DeviceId, DeviceName, ReportId, FileName, FolderPath, SHA1, SHA256,\n          InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessUniqueId\n| top 200 by Timestamp desc"
+        }
+      ]
+    }
+  ]
+}

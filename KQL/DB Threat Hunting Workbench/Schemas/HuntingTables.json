@@ -168,6 +168,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ABAPAuthorizationDetails": {
@@ -252,6 +253,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ABAPChangeDocsLog": {
@@ -392,6 +394,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ABAPTableDataLog": {
@@ -496,6 +499,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ABAPUserDetails": {
@@ -588,6 +592,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimAgentEventLogs": {
@@ -904,6 +909,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimAlertEventLogs": {
@@ -1328,6 +1334,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimAssetEntityLogs": {
@@ -1600,6 +1607,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimAuditEventLogs": {
@@ -2140,6 +2148,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimAuthenticationEventLogs": {
@@ -2700,6 +2709,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimDhcpEventLogs": {
@@ -3120,6 +3130,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimDnsActivityLogs": {
@@ -3704,6 +3715,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimEmailEventLogs": {
@@ -4220,6 +4232,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimFileEventLogs": {
@@ -4768,6 +4781,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimNetworkSessionLogs": {
@@ -5388,6 +5402,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimProcessEventLogs": {
@@ -5984,6 +5999,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimRegistryEventLogs": {
@@ -6352,6 +6368,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimUserManagementActivityLogs": {
@@ -6836,6 +6853,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ASimWebSessionLogs": {
@@ -7472,6 +7490,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSALBAccessLogs": {
@@ -7616,6 +7635,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSCloudTrail": {
@@ -7836,6 +7856,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSCloudWatch": {
@@ -7864,6 +7885,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSEKSLogs": {
@@ -7932,6 +7954,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSELBFlowLogs": {
@@ -8012,6 +8035,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSGuardDuty": {
@@ -8084,6 +8108,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSNLBAccessLogs": {
@@ -8188,6 +8213,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSNetworkFirewallAlert": {
@@ -8304,6 +8330,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSNetworkFirewallFlow": {
@@ -8428,6 +8455,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSNetworkFirewallTls": {
@@ -8496,6 +8524,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSRoute53Resolver": {
@@ -8584,6 +8613,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSS3ServerAccess": {
@@ -8704,6 +8734,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSSecurityHubFindings": {
@@ -8836,6 +8867,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSVPCFlow": {
@@ -9012,6 +9044,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AWSWAF": {
@@ -9152,6 +9185,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AggregatedSecurityAlert": {
@@ -9304,6 +9338,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "Alert": {
@@ -9400,6 +9435,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "Anomalies": {
@@ -9548,6 +9584,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "AppCenterError": {
@@ -9564,6 +9601,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "BehaviorAnalytics": {
@@ -9696,6 +9734,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "BehaviorEntities": {
@@ -9904,6 +9943,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "BehaviorInfo": {
@@ -10012,6 +10052,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CallActivityEvents": {
@@ -10164,6 +10205,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CampaignInfo": {
@@ -10220,6 +10262,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CloudAppEvents": {
@@ -22813,6 +22856,7 @@
           "Retrieve Power BI apps"
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "CloudAuditEvents": {
@@ -22905,6 +22949,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CloudDnsEvents": {
@@ -23025,6 +23070,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CloudProcessEvents": {
@@ -23145,6 +23191,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CloudStorageAggregatedEvents": {
@@ -23345,6 +23392,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CommonSecurityLog": {
@@ -23997,6 +24045,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CommunicationComplianceActivity": {
@@ -24081,6 +24130,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ComputerGroup": {
@@ -24137,6 +24187,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ConfidentialWatchlist": {
@@ -24253,6 +24304,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ConnectorStatusInfo": {
@@ -24333,6 +24385,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CopilotActivity": {
@@ -24425,6 +24478,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeAlerts": {
@@ -24865,6 +24919,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeAuditEvents": {
@@ -25665,6 +25720,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeCases": {
@@ -25765,6 +25821,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeDetections": {
@@ -26209,6 +26266,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeHosts": {
@@ -26593,6 +26651,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeIncidents": {
@@ -26733,6 +26792,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "CrowdStrikeVulnerabilities": {
@@ -26817,6 +26877,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DataverseActivity": {
@@ -26941,6 +27002,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceEvents": {
@@ -28070,6 +28132,7 @@
           "The WriteProcessMemory function was called indicating that a process has written data into memory for another process."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceFileCertificateInfo": {
@@ -28170,6 +28233,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceFileEvents": {
@@ -28447,6 +28511,7 @@
           "A file on the device was renamed."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceImageLoadEvents": {
@@ -28648,6 +28713,7 @@
           "A dynamic link library (DLL) was loaded."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceInfo": {
@@ -28880,6 +28946,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceLogonEvents": {
@@ -29117,6 +29184,7 @@
           "A user successfully logged on to the device."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceNetworkEvents": {
@@ -29398,6 +29466,7 @@
           "The deep packet inspection engine in Microsoft Defender for Endpoint inspected an SSL connection."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceNetworkInfo": {
@@ -29490,6 +29559,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceProcessEvents": {
@@ -29799,6 +29869,7 @@
           "A process was launched on the device."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceRegistryEvents": {
@@ -30020,6 +30091,7 @@
           "The data for a registry value was modified."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceTvmInfoGathering": {
@@ -30068,6 +30140,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceTvmInfoGatheringKB": {
@@ -30108,6 +30181,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "DeviceTvmSecureConfigurationAssessment": {
@@ -30184,6 +30258,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "DeviceTvmSecureConfigurationAssessmentKB": {
@@ -30244,6 +30319,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "DeviceTvmSoftwareEvidenceBeta": {
@@ -30296,6 +30372,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "DeviceTvmSoftwareInventory": {
@@ -30364,6 +30441,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "DeviceTvmSoftwareVulnerabilities": {
@@ -30448,6 +30526,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "DeviceTvmSoftwareVulnerabilitiesKB": {
@@ -30512,6 +30591,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "DisruptionAndResponseEvents": {
@@ -30753,6 +30833,7 @@
           "Removes the Safe Boot Guard policy from the device."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "EmailAttachmentInfo": {
@@ -30845,6 +30926,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "EmailEvents": {
@@ -31077,6 +31159,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "EmailPostDeliveryEvents": {
@@ -31182,6 +31265,7 @@
           "Zero-hour auto purge (ZAP) took action on spam email after delivery."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "EmailUrlInfo": {
@@ -31238,6 +31322,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "EntraIdSignInEvents": {
@@ -31454,6 +31539,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "EntraIdSpnSignInEvents": {
@@ -31574,6 +31660,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "ExposureGraphEdges": {
@@ -31638,6 +31725,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "ExposureGraphNodes": {
@@ -31682,6 +31770,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": false,
       "retention": 30
     },
     "FileMaliciousContentInfo": {
@@ -31770,6 +31859,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "GraphAPIAuditEvents": {
@@ -31878,6 +31968,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "IdentityAccountInfo": {
@@ -32074,6 +32165,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "IdentityDirectoryEvents": {
@@ -32439,6 +32531,7 @@
           "User attempted to remotely execute a WMI method."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "IdentityEvents": {
@@ -32535,6 +32628,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "IdentityInfo": {
@@ -32747,6 +32841,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "IdentityLogonEvents": {
@@ -32892,6 +32987,7 @@
           "A user successfully logged on to the device."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "IdentityQueryEvents": {
@@ -33033,6 +33129,7 @@
           "A SAMR query was performed."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "MessageContents": {
@@ -33089,6 +33186,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "MessageEvents": {
@@ -33229,6 +33327,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "MessagePostDeliveryEvents": {
@@ -33330,6 +33429,7 @@
           "Zero-hour auto purge (ZAP) took action on spam email after delivery."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "MessageUrlInfo": {
@@ -33378,6 +33478,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "OAuthAppInfo": {
@@ -33474,6 +33575,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "SentinelBehaviorEntities": {
@@ -33666,6 +33768,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": 30
     },
     "UrlClickEvents": {
@@ -33771,6 +33874,7 @@
           "The URL the user clicked is being scanned by Safe Links."
         ]
       ],
+      "hasTime": true,
       "retention": 30
     },
     "AlertInfo": {
@@ -33811,6 +33915,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": null
     },
     "AlertEvidence": {
@@ -33867,6 +33972,7 @@
         ]
       ],
       "actions": [],
+      "hasTime": true,
       "retention": null
     }
   }

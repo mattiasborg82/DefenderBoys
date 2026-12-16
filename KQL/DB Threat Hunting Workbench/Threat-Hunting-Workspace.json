@@ -1,0 +1,12 @@
+{
+  "format": "threat-hunting-workspace",
+  "formatVersion": 1,
+  "appVersion": "1.7.1",
+  "sequence": 0,
+  "name": "Threat hunting workspace",
+  "items": {},
+  "history": {},
+  "catalog": null,
+  "syncLog": [],
+  "runs": []
+}

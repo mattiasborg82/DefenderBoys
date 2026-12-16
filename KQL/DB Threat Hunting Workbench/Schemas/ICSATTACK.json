@@ -1,0 +1,3129 @@
+{
+  "domain": "ics",
+  "version": "20.1",
+  "tactics": [
+    {
+      "id": "initial-access",
+      "name": "Initial Access"
+    },
+    {
+      "id": "execution",
+      "name": "Execution"
+    },
+    {
+      "id": "persistence",
+      "name": "Persistence"
+    },
+    {
+      "id": "privilege-escalation",
+      "name": "Privilege Escalation"
+    },
+    {
+      "id": "evasion",
+      "name": "Evasion"
+    },
+    {
+      "id": "discovery",
+      "name": "Discovery"
+    },
+    {
+      "id": "lateral-movement",
+      "name": "Lateral Movement"
+    },
+    {
+      "id": "collection",
+      "name": "Collection"
+    },
+    {
+      "id": "command-and-control",
+      "name": "Command and Control"
+    },
+    {
+      "id": "inhibit-response-function",
+      "name": "Inhibit Response Function"
+    },
+    {
+      "id": "impair-process-control",
+      "name": "Impair Process Control"
+    },
+    {
+      "id": "impact",
+      "name": "Impact"
+    }
+  ],
+  "entries": [
+    {
+      "id": "T0800",
+      "name": "Activate Firmware Update Mode",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0802",
+          "Detection of Activate Firmware Update Mode"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:54.157Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0801",
+      "name": "Monitor Process State",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0727",
+          "Detection of Monitor Process State"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:34.856Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0802",
+      "name": "Automated Collection",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Command Execution",
+        "File Creation",
+        "Network Traffic Content",
+        "Script Execution"
+      ],
+      "strategies": [
+        [
+          "DET0734",
+          "Detection of Automated Collection"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:36.361Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0803",
+      "name": "Block Command Message",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:37.791Z",
+      "version": "1.1",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0804",
+      "name": "Block Reporting Message",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:39.117Z",
+      "version": "1.0",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0805",
+      "name": "Block Serial COM",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:51.323Z",
+      "version": "1.1",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0806",
+      "name": "Brute Force I/O",
+      "categories": [
+        "impair-process-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Process History/Live Data"
+      ],
+      "strategies": [
+        [
+          "DET0737",
+          "Detection of Brute Force I/O"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:36.943Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0807",
+      "name": "Command-Line Interface",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-10-07T16:50:33.026Z",
+      "version": "1.1",
+      "flags": "Deprecated"
+    },
+    {
+      "id": "T0809",
+      "name": "Data Destruction",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Command Execution",
+        "File Deletion",
+        "File Modification",
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0758",
+          "Detection of Data Destruction"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:43.027Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0811",
+      "name": "Data from Information Repositories",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "File Access",
+        "Logon Session Creation",
+        "Network Share Access",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0754",
+          "Detection of Data from Information Repositories"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:42.082Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0812",
+      "name": "Default Credentials",
+      "categories": [
+        "lateral-movement"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:48.356Z",
+      "version": "1.0",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0813",
+      "name": "Denial of Control",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0786",
+          "Detection of Denial of Control"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-15T19:59:15.775Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0814",
+      "name": "Denial of Service",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process History/Live Data",
+        "Process Termination",
+        "Service Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0723",
+          "Detection of Denial of Service"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:33.649Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0815",
+      "name": "Denial of View",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0769",
+          "Detection of Denial of View"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-15T19:58:33.142Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0816",
+      "name": "Device Restart/Shutdown",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0801",
+          "Detection of Device Restart/Shutdown"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:53.838Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0817",
+      "name": "Drive-by Compromise",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0782",
+          "Detection of Drive-by Compromise"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:48.399Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0819",
+      "name": "Exploit Public-Facing Application",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0740",
+          "Detection of Exploit Public-Facing Application"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:37.841Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0820",
+      "name": "Exploitation for Evasion",
+      "categories": [
+        "evasion"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Process Access"
+      ],
+      "strategies": [
+        [
+          "DET0795",
+          "Detection of Exploitation for Evasion"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:51.921Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0821",
+      "name": "Modify Controller Tasking",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Device Alarm",
+        "Network Traffic Content",
+        "Software"
+      ],
+      "strategies": [
+        [
+          "DET0741",
+          "Detection of Modify Controller Tasking"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:38.152Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0822",
+      "name": "External Remote Services",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Logon Session Creation",
+        "Logon Session Metadata",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0803",
+          "Detection of External Remote Services"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -R "
+          ],
+          [
+            "AN2257"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:54.492Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0823",
+      "name": "Graphical User Interface",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Logon Session Creation",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0772",
+          "Detection of Graphical User Interface"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -R "
+          ],
+          [
+            "AN2144"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:46.244Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0826",
+      "name": "Loss of Availability",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0729",
+          "Detection of Loss of Availability"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-15T19:59:00.088Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0827",
+      "name": "Loss of Control",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0778",
+          "Detection of Loss of Control"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-05-12T15:12:00.706Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0828",
+      "name": "Loss of Productivity and Revenue",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0757",
+          "Detection of Loss of Productivity and Revenue"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-16T21:26:15.157Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0829",
+      "name": "Loss of View",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0763",
+          "Detection of Loss of View"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-05-12T15:12:00.621Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0830",
+      "name": "Adversary-in-the-Middle",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0764",
+          "Detection of Adversary-in-the-Middle"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:43.971Z",
+      "version": "2.0",
+      "flags": ""
+    },
+    {
+      "id": "T0831",
+      "name": "Manipulation of Control",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0747",
+          "Detection of Manipulation of Control"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-16T21:26:10.752Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0832",
+      "name": "Manipulation of View",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0785",
+          "Detection of Manipulation of View"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-15T19:58:29.210Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0834",
+      "name": "Native API",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Traffic Content",
+        "OS API Execution"
+      ],
+      "strategies": [
+        [
+          "DET0753",
+          "Detection of Native API"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:41.765Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0835",
+      "name": "Manipulate I/O Image",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Network Traffic Flow",
+        "Process History/Live Data"
+      ],
+      "strategies": [
+        [
+          "DET0773",
+          "Detection of Manipulate I/O Image"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:46.553Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0836",
+      "name": "Modify Parameter",
+      "categories": [
+        "impair-process-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Process History/Live Data"
+      ],
+      "strategies": [
+        [
+          "DET0776",
+          "Detection of Modify Parameter"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:47.174Z",
+      "version": "1.3",
+      "flags": ""
+    },
+    {
+      "id": "T0837",
+      "name": "Loss of Protection",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0775",
+          "Detection of Loss of Protection"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-16T21:26:12.172Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0838",
+      "name": "Modify Alarm Settings",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "File Creation",
+        "File Modification",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0777",
+          "Detection of Modify Alarm Settings"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:47.496Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0839",
+      "name": "Module Firmware",
+      "categories": [
+        "impair-process-control",
+        "persistence"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:46.789Z",
+      "version": "1.1",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0840",
+      "name": "Network Connection Enumeration",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0770",
+          "Detection of Network Connection Enumeration"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:45.539Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0842",
+      "name": "Network Sniffing",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Command Execution",
+        "Driver Load",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0800",
+          "Detection of Network Sniffing"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:53.525Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0843",
+      "name": "Program Download",
+      "categories": [
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Asset Inventory",
+        "Device Alarm",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0752",
+          "Detection of Program Download"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:41.446Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0843.001",
+      "name": "Download All",
+      "categories": [
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0913",
+          "Detection of Program Download All"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:59.072Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0843.002",
+      "name": "Online Edit",
+      "categories": [
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0915",
+          "Detection of Online Edit"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:59.738Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0843.003",
+      "name": "Program Append",
+      "categories": [
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Asset Inventory",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0914",
+          "Detection of Program Append"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:59.405Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0845",
+      "name": "Program Upload",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0761",
+          "Detection of Program Upload"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:43.645Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0846",
+      "name": "Remote System Discovery",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0739",
+          "Detection of Remote System Discovery"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:37.554Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0846.001",
+      "name": "Port Scan",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0907",
+          "Detection of Port Scan"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:57.097Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0846.002",
+      "name": "Broadcast Discovery",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0908",
+          "Detection of Broadcast Discovery"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:57.430Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0846.003",
+      "name": "Multicast Discovery",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0909",
+          "Detection of Multicast Discovery"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:57.756Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0847",
+      "name": "Replication Through Removable Media",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Drive Creation",
+        "File Creation",
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0733",
+          "Detection of Replication Through Removable Media"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:36.055Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0848",
+      "name": "Rogue Master",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Asset Inventory",
+        "Device Alarm",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0792",
+          "Detection of Rogue Master"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:50.906Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0849",
+      "name": "Masquerading",
+      "categories": [
+        "evasion"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "File Metadata",
+        "Network Traffic Content",
+        "Process Metadata",
+        "Scheduled Job Creation",
+        "Service Creation"
+      ],
+      "strategies": [
+        [
+          "DET0725",
+          "Detection of Masquerading"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:34.261Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0851",
+      "name": "Rootkit",
+      "categories": [
+        "evasion",
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Driver Load",
+        "Firmware Modification",
+        "Module Load"
+      ],
+      "strategies": [
+        [
+          "DET0780",
+          "Detection of Rootkit"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:47.792Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0852",
+      "name": "Screen Capture",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Command Execution",
+        "File Creation",
+        "Module Load",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0751",
+          "Detection of Screen Capture"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:40.879Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0853",
+      "name": "Scripting",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-10-07T16:51:17.493Z",
+      "version": "1.0",
+      "flags": "Deprecated"
+    },
+    {
+      "id": "T0855",
+      "name": "Unauthorized Command Message",
+      "categories": [
+        "impair-process-control"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:41.104Z",
+      "version": "1.2",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0856",
+      "name": "Spoof Reporting Message",
+      "categories": [
+        "evasion",
+        "impair-process-control"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:43.011Z",
+      "version": "1.2",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0857",
+      "name": "System Firmware",
+      "categories": [
+        "inhibit-response-function",
+        "persistence"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:44.575Z",
+      "version": "1.1",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0858",
+      "name": "Change Operating Mode",
+      "categories": [
+        "evasion",
+        "execution"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0755",
+          "Detection of Change Operating Mode"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:42.391Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0859",
+      "name": "Valid Accounts",
+      "categories": [
+        "lateral-movement",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Logon Session Creation",
+        "Logon Session Metadata",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "User Account Authentication"
+      ],
+      "strategies": [
+        [
+          "DET0724",
+          "Detection of Valid Accounts"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -D ",
+            " -R "
+          ],
+          [
+            "AN2122"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:33.956Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0860",
+      "name": "Wireless Compromise",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Driver Load",
+        "Logon Session Creation",
+        "Network Traffic Flow",
+        "Process Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0726",
+          "Detection of Wireless Compromise"
+        ]
+      ],
+      "hints": [
+        [
+          "netsh",
+          [
+            "wlan"
+          ],
+          [
+            "AN2269"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:34.560Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0861",
+      "name": "Point & Tag Identification",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0788",
+          "Detection of Point & Tag Identification"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:49.639Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0862",
+      "name": "Supply Chain Compromise",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "File Metadata",
+        "Firmware Modification"
+      ],
+      "strategies": [
+        [
+          "DET0730",
+          "Detection of Supply Chain Compromise"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:35.442Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0863",
+      "name": "User Execution",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Connection Creation",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0791",
+          "Detection of User Execution"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:50.591Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0864",
+      "name": "Transient Cyber Asset",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Logon Session Creation",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0744",
+          "Detection of Transient Cyber Asset"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -R "
+          ],
+          [
+            "AN2254"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:39.050Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0865",
+      "name": "Spearphishing Attachment",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0781",
+          "Detection of Spearphishing Attachment"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:48.102Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0866",
+      "name": "Exploitation of Remote Services",
+      "categories": [
+        "initial-access",
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Traffic Content",
+        "Process Access",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0767",
+          "Detection of Exploitation of Remote Services"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:44.918Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0867",
+      "name": "Lateral Tool Transfer",
+      "categories": [
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "File Creation",
+        "Network Share Access",
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0745",
+          "Detection of Lateral Tool Transfer"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:39.341Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0868",
+      "name": "Detect Operating Mode",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0768",
+          "Detection of Detect Operating Mode"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:45.236Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0869",
+      "name": "Standard Application Layer Protocol",
+      "categories": [
+        "command-and-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0799",
+          "Detection of Standard Application Layer Protocol"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:53.199Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0869.001",
+      "name": "DNS",
+      "categories": [
+        "command-and-control"
+      ],
+      "platforms": [],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0934",
+          "Behavioral Detection of DNS Protocol Misuse for Command and Control"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-15T22:30:56.135Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0869.002",
+      "name": "Publish/Subscribe Protocols",
+      "categories": [
+        "command-and-control"
+      ],
+      "platforms": [],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0935",
+          "Behavioral Detection of Publish/Subscribe Protocol Misuse for Command and Control"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-15T22:31:25.626Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0871",
+      "name": "Execution through API",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Module Load",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "OS API Execution"
+      ],
+      "strategies": [
+        [
+          "DET0742",
+          "Detection of Execution through API"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:38.469Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0872",
+      "name": "Indicator Removal on Host",
+      "categories": [
+        "evasion"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Command Execution",
+        "File Deletion",
+        "File Modification",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0750",
+          "Detection of Indicator Removal on Host"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:40.569Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0873",
+      "name": "Project File Infection",
+      "categories": [
+        "persistence"
+      ],
+      "platforms": [
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "File Access",
+        "File Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0766",
+          "Detection of Project File Infection"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:44.597Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0873.001",
+      "name": "Siemens Project File Format",
+      "categories": [
+        "persistence"
+      ],
+      "platforms": [
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "File Access",
+        "File Modification"
+      ],
+      "strategies": [
+        [
+          "DET0906",
+          "Detection of Siemens Project File Format Infection"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:56.775Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0874",
+      "name": "Hooking",
+      "categories": [
+        "execution",
+        "privilege-escalation"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "File Modification",
+        "Firmware Modification",
+        "Module Load",
+        "Network Traffic Content",
+        "Process Access",
+        "Process Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0722",
+          "Detection of Hooking"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:33.137Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0877",
+      "name": "I/O Image",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0774",
+          "Detection of I/O Image"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:46.862Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0878",
+      "name": "Alarm Suppression",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "File Creation",
+        "File Modification",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process History/Live Data",
+        "Process/Event Alarm"
+      ],
+      "strategies": [
+        [
+          "DET0728",
+          "Detection of Alarm Suppression"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:35.149Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0879",
+      "name": "Damage to Property",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0762",
+          "Detection of Damage to Property"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-16T21:26:15.731Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0880",
+      "name": "Loss of Safety",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0779",
+          "Detection of Loss of Safety"
+        ]
+      ],
+      "hints": [],
+      "modified": "2025-04-16T21:26:14.990Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0881",
+      "name": "Service Stop",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Process Creation",
+        "Service Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0765",
+          "Detection of Service Stop"
+        ]
+      ],
+      "hints": [
+        [
+          "systemctl",
+          [
+            " stop "
+          ],
+          [
+            "AN2140"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:44.278Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0882",
+      "name": "Theft of Operational Information",
+      "categories": [
+        "impact"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [
+        [
+          "DET0732",
+          "Detection of Theft of Operational Information"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-05-12T15:12:00.709Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0883",
+      "name": "Internet Accessible Device",
+      "categories": [
+        "initial-access"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Logon Session Metadata",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0796",
+          "Detection of Internet Accessible Device"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:52.237Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0884",
+      "name": "Connection Proxy",
+      "categories": [
+        "command-and-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation",
+        "Service Creation"
+      ],
+      "strategies": [
+        [
+          "DET0759",
+          "Detection of Connection Proxy"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:43.335Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0885",
+      "name": "Commonly Used Port",
+      "categories": [
+        "command-and-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0736",
+          "Detection of Commonly Used Port"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:36.649Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0886",
+      "name": "Remote Services",
+      "categories": [
+        "initial-access",
+        "lateral-movement"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Command Execution",
+        "Logon Session Creation",
+        "Network Connection Creation",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0804",
+          "Detection of Remote Services"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -R "
+          ],
+          [
+            "AN2159"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:54.826Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0887",
+      "name": "Wireless Sniffing",
+      "categories": [
+        "collection",
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Driver Load",
+        "Network Traffic Flow",
+        "Process Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0743",
+          "Detection of Wireless Sniffing"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:38.761Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0888",
+      "name": "Remote System Information Discovery",
+      "categories": [
+        "discovery"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0787",
+          "Detection of Remote System Information Discovery"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -L "
+          ],
+          [
+            "AN2148"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:49.322Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0889",
+      "name": "Modify Program",
+      "categories": [
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Device Alarm",
+        "Network Traffic Content",
+        "Software"
+      ],
+      "strategies": [
+        [
+          "DET0783",
+          "Detection of Modify Program"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:48.701Z",
+      "version": "1.2",
+      "flags": ""
+    },
+    {
+      "id": "T0890",
+      "name": "Exploitation for Privilege Escalation",
+      "categories": [
+        "privilege-escalation"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Driver Load",
+        "Logon Session Metadata",
+        "Network Connection Creation",
+        "Process Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0738",
+          "Detection of Exploitation for Privilege Escalation"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:37.232Z",
+      "version": "1.1",
+      "flags": ""
+    },
+    {
+      "id": "T0891",
+      "name": "Hardcoded Credentials",
+      "categories": [
+        "lateral-movement",
+        "persistence"
+      ],
+      "platforms": [
+        "None"
+      ],
+      "signals": [],
+      "strategies": [],
+      "hints": [],
+      "modified": "2026-04-20T20:58:49.917Z",
+      "version": "1.0",
+      "flags": "Revoked"
+    },
+    {
+      "id": "T0892",
+      "name": "Change Credential",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Process Creation",
+        "User Account Authentication"
+      ],
+      "strategies": [
+        [
+          "DET0771",
+          "Detection of Change Credential"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:45.931Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0893",
+      "name": "Data from Local System",
+      "categories": [
+        "collection"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Command Execution",
+        "File Access",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0749",
+          "Detection of Data from Local System"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:40.258Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0894",
+      "name": "System Binary Proxy Execution",
+      "categories": [
+        "evasion"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Command Execution",
+        "Network Traffic Content",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0793",
+          "Detection of System Binary Proxy Execution"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:51.235Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T0895",
+      "name": "Autorun Image",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Drive Creation",
+        "File Access",
+        "File Modification",
+        "Firmware Modification",
+        "Network Connection Creation"
+      ],
+      "strategies": [
+        [
+          "DET0748",
+          "Detection of Autorun Image"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:39.943Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1691",
+      "name": "Block Operational Technology Message",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Firewall Rule Modification",
+        "Network Traffic Flow",
+        "Process Creation",
+        "Process/Event Alarm"
+      ],
+      "strategies": [
+        [
+          "DET0903",
+          "Detection of Block Operational Technology Message"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:55.761Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1691.001",
+      "name": "Command Message",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Connection Creation",
+        "Network Traffic Flow",
+        "Process Creation",
+        "Process History/Live Data"
+      ],
+      "strategies": [
+        [
+          "DET0784",
+          "Detection of Block Command Message"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:49.021Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1691.002",
+      "name": "Reporting Message",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Firewall Rule Modification",
+        "Network Traffic Flow",
+        "Process Creation",
+        "Process History/Live Data"
+      ],
+      "strategies": [
+        [
+          "DET0789",
+          "Detection of Block Reporting Message"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:49.952Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1692",
+      "name": "Unauthorized Message",
+      "categories": [
+        "evasion",
+        "impair-process-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow"
+      ],
+      "strategies": [
+        [
+          "DET0902",
+          "Detection of Unauthorized Message"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:55.183Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1692.001",
+      "name": "Command Message",
+      "categories": [
+        "evasion",
+        "impair-process-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Content",
+        "Process History/Live Data",
+        "Process/Event Alarm"
+      ],
+      "strategies": [
+        [
+          "DET0794",
+          "Detection of Unauthorized Command Message"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:51.581Z",
+      "version": "2.0",
+      "flags": ""
+    },
+    {
+      "id": "T1692.002",
+      "name": "Reporting Message",
+      "categories": [
+        "evasion",
+        "impair-process-control"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Device Alarm",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process History/Live Data",
+        "Windows Registry Key Modification"
+      ],
+      "strategies": [
+        [
+          "DET0746",
+          "Detection of Spoof Reporting Message"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:39.649Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1693",
+      "name": "Modify Firmware",
+      "categories": [
+        "impair-process-control",
+        "inhibit-response-function",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Device Alarm",
+        "Firmware Modification",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0904",
+          "Detection of Firmware Modification"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:56.116Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1693.001",
+      "name": "System Firmware",
+      "categories": [
+        "impair-process-control",
+        "inhibit-response-function",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "Firmware Modification",
+        "Network Connection Creation",
+        "Network Traffic Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0731",
+          "Detection of System Firmware"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:35.752Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1693.002",
+      "name": "Module Firmware",
+      "categories": [
+        "impair-process-control",
+        "inhibit-response-function",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Firmware Modification",
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0790",
+          "Detection of Module Firmware"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:50.273Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1694",
+      "name": "Insecure Credentials",
+      "categories": [
+        "lateral-movement",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Logon Session Creation",
+        "Network Traffic Content",
+        "User Account Authentication"
+      ],
+      "strategies": [
+        [
+          "DET0905",
+          "Detection of Insecure Credentials"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -R "
+          ],
+          [
+            "AN2258"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:56.454Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1694.001",
+      "name": "Default Credentials",
+      "categories": [
+        "lateral-movement",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Logon Session Creation",
+        "Network Traffic Content",
+        "User Account Authentication"
+      ],
+      "strategies": [
+        [
+          "DET0756",
+          "Detection of Default Credentials"
+        ]
+      ],
+      "hints": [
+        [
+          "ssh",
+          [
+            " -R "
+          ],
+          [
+            "AN2255"
+          ]
+        ]
+      ],
+      "modified": "2026-10-13T17:48:42.708Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1694.002",
+      "name": "Hardcoded Credentials",
+      "categories": [
+        "lateral-movement",
+        "persistence"
+      ],
+      "platforms": [
+        "Embedded"
+      ],
+      "signals": [
+        "Network Traffic Content"
+      ],
+      "strategies": [
+        [
+          "DET0798",
+          "Detection of Hardcoded Credentials"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:52.885Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1695",
+      "name": "Block Communications",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Firewall Metadata",
+        "Network Traffic Flow",
+        "Process Creation",
+        "Process/Event Alarm"
+      ],
+      "strategies": [
+        [
+          "DET0910",
+          "Detection of Block Communications"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:58.081Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1695.001",
+      "name": "Serial COM",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "File Modification",
+        "Process/Event Alarm",
+        "Windows Registry Key Modification"
+      ],
+      "strategies": [
+        [
+          "DET0797",
+          "Detection of Block Serial COM"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:52.564Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1695.002",
+      "name": "Ethernet",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Device Alarm",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0911",
+          "Detection of Block Ethernet"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:58.412Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1695.003",
+      "name": "Wi-Fi",
+      "categories": [
+        "inhibit-response-function"
+      ],
+      "platforms": [
+        "Embedded",
+        "Linux",
+        "Network Devices",
+        "Windows"
+      ],
+      "signals": [
+        "Application Log Content",
+        "Network Traffic Flow",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0912",
+          "Detection of Block Wi-Fi"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-13T17:48:58.743Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701",
+      "name": "Command and Scripting Interpreter",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Command Execution",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0928",
+          "Behavioral Detection of Command and Scripting Abuse in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-09T16:56:53.660Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701.001",
+      "name": "PowerShell",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Command Execution",
+        "Module Load",
+        "Process Creation",
+        "Process Metadata"
+      ],
+      "strategies": [
+        [
+          "DET0929",
+          "Behavioral Detection of PowerShell Execution in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-09T17:14:23.887Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701.002",
+      "name": "Windows Command Shell",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0930",
+          "Behavioral Detection of Windows Command Shell Execution in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-09T17:29:41.220Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701.003",
+      "name": "Unix Shell",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Command Execution",
+        "Logon Session Creation",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0931",
+          "Behavioral Detection of Unix Shell Execution in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-07T20:34:55.625Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701.004",
+      "name": "Visual Basic",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Module Load",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0932",
+          "Behavioral Detection of Visual Basic Execution in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-09T17:48:25.598Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701.005",
+      "name": "Python",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Network Connection Creation",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0933",
+          "Behavioral Detection of Python Execution in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-07T21:24:33.641Z",
+      "version": "1.0",
+      "flags": ""
+    },
+    {
+      "id": "T1701.006",
+      "name": "JavaScript",
+      "categories": [
+        "execution"
+      ],
+      "platforms": [],
+      "signals": [
+        "Module Load",
+        "Network Connection Creation",
+        "Process Creation"
+      ],
+      "strategies": [
+        [
+          "DET0936",
+          "Behavioral Detection of JavaScript Execution in ICS"
+        ]
+      ],
+      "hints": [],
+      "modified": "2026-10-07T21:17:19.764Z",
+      "version": "1.0",
+      "flags": ""
+    }
+  ]
+}
