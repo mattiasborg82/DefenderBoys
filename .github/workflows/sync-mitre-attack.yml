@@ -1,0 +1,64 @@
+name: Sync MITRE ATT&CK catalogs
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check for updates without opening a pull request
+        type: boolean
+        default: false
+
+concurrency:
+  group: workbench-mitre-catalog-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Convert and validate Enterprise and ICS catalogs
+        id: catalogs
+        env:
+          CHECK_ONLY: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          args=()
+          if [[ "$CHECK_ONLY" == 'true' ]]; then
+            args+=(--dry-run)
+          fi
+          node "KQL/DB Threat Hunting Workbench/tools/mitre/sync-catalogs.cjs" "${args[@]}"
+
+      - name: Open or update the catalog pull request
+        if: steps.catalogs.outputs.changed == 'true' && inputs.dry_run != true
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: automation/mitre-attack-catalogs
+          delete-branch: true
+          add-paths: |
+            KQL/DB Threat Hunting Workbench/Schemas/EnterpriseATTACK.json
+            KQL/DB Threat Hunting Workbench/Schemas/ICSATTACK.json
+          commit-message: Update Workbench MITRE ATT&CK catalogs
+          title: Update Workbench MITRE ATT&CK catalogs
+          body: |
+            Updates the Defender Boys Threat Hunt Workbench catalogs.
+
+            - Enterprise ATT&CK v${{ steps.catalogs.outputs.enterprise_version }}
+            - ICS ATT&CK v${{ steps.catalogs.outputs.ics_version }}
+            - [MITRE STIX source commit](https://github.com/mitre-attack/attack-stix-data/commit/${{ steps.catalogs.outputs.upstream_sha }})
+
+            The catalog converter preserves tactic mappings, analytic hints and retired technique IDs used by existing hunts.
